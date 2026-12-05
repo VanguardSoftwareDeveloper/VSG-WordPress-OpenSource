@@ -7,19 +7,19 @@
     <p>No hay operaciones de configuración ni bandeja autorizadas para esta sesión.</p>
   }@else{
     <nav class="pc-actions" aria-label="Secciones de operación del comercio">
-      <button type="button" [attr.aria-pressed]="section()==='notifications'"
+      <button matButton="filled" type="button" [attr.aria-pressed]="section()==='notifications'"
         (click)="show('notifications')" [disabled]="hasPending()||!canNotifications()">
         Bandeja
       </button>
-      <button type="button" [attr.aria-pressed]="section()==='settings'"
+      <button matButton="filled" type="button" [attr.aria-pressed]="section()==='settings'"
         (click)="show('settings')" [disabled]="hasPending()||!canSettings()">
         Configuración
       </button>
-      <button type="button" [attr.aria-pressed]="section()==='coverage'"
+      <button matButton="filled" type="button" [attr.aria-pressed]="section()==='coverage'"
         (click)="show('coverage')" [disabled]="hasPending()||!canSettings()">
         Cobertura/UBIGEO
       </button>
-      <button type="button" [attr.aria-pressed]="section()==='diagnostics'"
+      <button matButton="filled" type="button" [attr.aria-pressed]="section()==='diagnostics'"
         (click)="show('diagnostics')" [disabled]="hasPending()||!canSettings()">
         Diagnóstico
       </button>

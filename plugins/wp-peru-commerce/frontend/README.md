@@ -166,20 +166,46 @@ con una constancia en pantalla, oculta todo lo demás. El título es
 servidor (R8-82) y no hay desglose de IGV ni las palabras boleta, factura o
 ticket como título.
 
-**Divergencias declaradas.** (1) docs/48 §13 menciona Angular Material; el
-workspace no lo tiene y esta tarea no autoriza instalar dependencias, así
-que las pantallas usan el CSS propio del plugin, ya presente y con los
-mismos objetivos de D-16/D-17. (2) Ninguna operación publica la lista de
-cajas a un operador (`AdminSettings.pos` es A con `settings_manage`), de
-modo que el código de caja se escribe y se valida contra
-`^[a-z0-9_-]{1,32}$`; el servidor lo comprueba contra los ajustes. No se
-creó un endpoint para ello.
+**Angular Material y CDK (04-12-2026).** `package.json` declara
+`@angular/material` y `@angular/cdk` en la versión del estándar
+técnico, y `angular.json` carga `src/theme.scss` antes de
+`styles.css`. El tema se emite bajo `.pc-app-root`, así que las
+variables `--mat-sys-*`, la tipografía y `color-scheme` no alcanzan al
+resto del panel de WordPress. No se usa ningún componente con capa
+superpuesta —sin `mat-select`, diálogo, menú, tooltip ni snackbar—
+porque el CDK los monta en `body`, fuera de ese root. Sí son Material
+los 216 botones de las 26 plantillas (`matButton="filled"` donde el
+botón era el verde del producto y `"outlined"` donde llevaba
+`pc-secondary`), el selector de caja (`mat-form-field` con `<select
+matNativeControl>`) y la barra de progreso del POS mientras una
+operación está en vuelo. El diseño no cambia: `styles.css` conserva el
+radio de 8 px, los 44 px de alto táctil y el verde del secundario, y
+excluye de sus reglas genéricas de `<button>` a los que llevan
+`matButton`; los tokens `primary` y `on-primary` apuntan a
+`--pc-accent` y `--pc-accent-text`, así que no hay una segunda paleta.
+**Las dependencias están declaradas y sin instalar: hasta que se
+autorice `npm install` el workspace no construye.**
+
+**Selector de cajas (04-12-2026).** R8-19 añade `pos_registers`
+(`register_code` y etiqueta de las cajas configuradas) solo para
+quien tiene `cash_session_operate`, y vacío cuando el POS está
+desactivado. La pantalla de caja ya no pide teclear el código: lo
+elige de la lista y, si no hay ninguna, explica que un administrador
+tiene que activar el POS y registrar la caja. No hay operación nueva
+y no se publica nada más de los ajustes POS, que siguen siendo de A
+con `settings_manage`. El campo se llama `register_code`, como en
+`CashSession` y en el cuerpo de R8-73, y no `code`: la proyección de
+salida elimina cualquier campo llamado `code` a cualquier
+profundidad, porque es el código OTP de `ChallengeVerify`.
 
 **No ejecutado en P4.** No se instalaron dependencias ni se compiló, no se
 ejecutaron pruebas, navegador, PHP, SQL, migraciones, ZIP ni despliegue. La
 verificación fue estática: lectura del contrato, de los servicios PHP y de
 los consumidores, más comprobación de que cada import y cada identificador
-de plantilla existe. WCAG 2.2 AA, 44×44 CSS, impresión real en una
+de plantilla existe. Angular Material entra como dependencia declarada:
+ningún estilo ni componente suyo se ha compilado ni visto en un navegador,
+de modo que el tamaño del bundle frente al presupuesto de 500 kB tampoco
+está medido. WCAG 2.2 AA, 44×44 CSS, impresión real en una
 impresora de 80 mm y el comportamiento con red intermitente siguen
 pendientes de P-C.
 

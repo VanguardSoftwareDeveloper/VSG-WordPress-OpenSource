@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import type { AdminBootstrap } from './dto';
 import {
@@ -24,7 +25,7 @@ function describe(error:unknown):string {
 
 @Component({
   selector:'pc-admin-privacy',standalone:true,
-  imports:[FormsModule],templateUrl:'./admin-privacy.html'
+  imports:[FormsModule,MatButton],templateUrl:'./admin-privacy.html'
 })
 export class AdminPrivacy implements OnInit {
   readonly employee=input.required<AdminBootstrap>();

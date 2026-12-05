@@ -1,4 +1,5 @@
 import { Component, computed, input, OnInit, output, signal } from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import type { AdminBootstrap } from './dto';
 import { AdminComplaints } from './admin-complaints';
 import { AdminPrivacy } from './admin-privacy';
@@ -6,7 +7,7 @@ import { AdminPrivacy } from './admin-privacy';
 /** Pantallas legales separadas de pedidos: no existe acceso por folio. */
 @Component({
   selector:'pc-admin-legal',standalone:true,
-  imports:[AdminComplaints,AdminPrivacy],
+  imports:[MatButton,AdminComplaints,AdminPrivacy],
   templateUrl:'./admin-legal.html'
 })
 export class AdminLegal implements OnInit {

@@ -1,10 +1,11 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import type { AdminBootstrap } from './dto';
 import type { DiagnosticsSafe } from './admin-config-contract';
 
 @Component({
-  selector:'pc-admin-diagnostics',standalone:true,
+  selector:'pc-admin-diagnostics',standalone:true,imports:[MatButton],
   templateUrl:'./admin-diagnostics.html'
 })
 export class AdminDiagnostics implements OnInit {

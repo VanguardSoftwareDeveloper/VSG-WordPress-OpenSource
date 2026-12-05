@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import { soles, type AdminBootstrap } from './dto';
 import {
@@ -42,7 +43,7 @@ function message(error: unknown): string {
 @Component({
   selector: 'pc-admin-orders',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, MatButton],
   templateUrl: './admin-orders.html',
 })
 export class AdminOrders implements OnInit {

@@ -1276,6 +1276,34 @@
         409,
         503
       ]
+    },
+    {
+      "id": "R69-53",
+      "area": "ux",
+      "kind": "manual-ux",
+      "operations": [
+        "R8-19",
+        "R8-73"
+      ],
+      "fixtures": [],
+      "setup": "Panel abierto por un operador con cash_session_operate y sin sesión propia abierta, en tres configuraciones sucesivas: POS activo con dos cajas configuradas, POS activo con una de esas cajas ya abierta por otra persona y POS desactivado.",
+      "action": "Abrir «Caja presencial» → «Caja» y, en cada configuración, desplegar el selector de cajas con teclado, elegir una y pulsar «Abrir sesión»; comprobar también el foco, el contraste y el alto de los botones Material dentro del panel de WordPress.",
+      "expected": [
+        "El selector ofrece solo las cajas configuradas, con su etiqueta y su código, y no hay campo para escribir el código a mano.",
+        "Con el POS desactivado la lista llega vacía y la pantalla explica que un administrador tiene que activar el POS y registrar la caja, sin ofrecer el botón de abrir.",
+        "Elegir la caja que otra persona tiene abierta devuelve 409 y el mensaje lo explica; elegir una caja retirada de los ajustes devuelve 423 pc_module_not_ready.",
+        "El tema Material no se sale de .pc-app-root: el resto del panel de WordPress conserva su tipografía y sus colores, y los botones del plugin mantienen 44 px de alto y foco visible."
+      ],
+      "observe": "El cuerpo de R8-19 (presencia y contenido de pos_registers según la capacidad y el estado del POS), el register_code enviado por R8-73, su código HTTP y, en el navegador, qué elemento recibe el foco y qué estilos aplica fuera del root del plugin.",
+      "criteria": [
+        "A-217",
+        "A-232",
+        "A-237"
+      ],
+      "expected_status": [
+        409,
+        423
+      ]
     }
   ]
 }

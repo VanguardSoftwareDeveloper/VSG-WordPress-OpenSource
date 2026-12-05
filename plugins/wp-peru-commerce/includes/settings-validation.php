@@ -119,7 +119,7 @@ final class Settings_Validation
      * controles ni solo espacios y códigos de caja únicos. El esquema ya
      * validó tipos, patrón del código, longitudes y máximo de 20 cajas.
      *
-     * @param array{enabled:bool,registers:list<array{code:string,label:string}>} $pos
+     * @param array{enabled:bool,registers:list<array{register_code:string,label:string}>} $pos
      */
     private static function pos(array $pos): void
     {
@@ -129,11 +129,11 @@ final class Settings_Validation
                 throw new Rest_Failure('pc_field_invalid', 422, false,
                     'pos.registers[' . $i . '].label');
             }
-            if (isset($codes[$register['code']])) {
+            if (isset($codes[$register['register_code']])) {
                 throw new Rest_Failure('pc_field_invalid', 422, false,
-                    'pos.registers[' . $i . '].code');
+                    'pos.registers[' . $i . '].register_code');
             }
-            $codes[$register['code']] = true;
+            $codes[$register['register_code']] = true;
         }
     }
 

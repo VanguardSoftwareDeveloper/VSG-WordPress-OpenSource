@@ -9,22 +9,22 @@
       <p>Catálogo, agenda, pedidos, finanzas, Libro, gestión operativa y caja presencial se muestran por capacidades reales. Cada REST vuelve a comprobar rol, recurso, finalidad, estado y versión.</p>
     </div>
     <nav class="pc-actions" aria-label="Secciones del panel">
-      <button type="button" [attr.aria-pressed]="section()==='catalog'"
+      <button matButton="filled" type="button" [attr.aria-pressed]="section()==='catalog'"
         (click)="showSection('catalog')"
         [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||posPending()||!employee.ui_capabilities.includes('perucommerce_catalog_edit')">
         Catálogo y stock
       </button>
-      <button type="button" [attr.aria-pressed]="section()==='agenda'"
+      <button matButton="filled" type="button" [attr.aria-pressed]="section()==='agenda'"
         (click)="showSection('agenda')"
         [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||posPending()||!employee.ui_capabilities.includes('perucommerce_appointments_manage')">
         Agenda y citas
       </button>
-      <button type="button" [attr.aria-pressed]="section()==='orders'"
+      <button matButton="filled" type="button" [attr.aria-pressed]="section()==='orders'"
         (click)="showSection('orders')"
         [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||posPending()||!employee.ui_capabilities.includes('perucommerce_orders_read')">
         Pedidos y operaciones
       </button>
-      <button type="button" [attr.aria-pressed]="section()==='finance'"
+      <button matButton="filled" type="button" [attr.aria-pressed]="section()==='finance'"
         (click)="showSection('finance')"
         [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||posPending()
           ||employee.role_label!=='A'
@@ -32,7 +32,7 @@
             ||employee.ui_capabilities.includes('perucommerce_reconciliation_manage'))">
         Casos y finanzas
       </button>
-      <button type="button" [attr.aria-pressed]="section()==='legal'"
+      <button matButton="filled" type="button" [attr.aria-pressed]="section()==='legal'"
         (click)="showSection('legal')"
         [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||posPending()
           ||employee.role_label!=='A'
@@ -40,7 +40,7 @@
             ||employee.ui_capabilities.includes('perucommerce_privacy_manage'))">
         Libro y privacidad
       </button>
-      <button type="button" [attr.aria-pressed]="section()==='pos'"
+      <button matButton="filled" type="button" [attr.aria-pressed]="section()==='pos'"
         (click)="showSection('pos')"
         [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||posPending()
           ||!(employee.ui_capabilities.includes('perucommerce_pos_sell')
@@ -49,7 +49,7 @@
             ||employee.ui_capabilities.includes('perucommerce_cash_session_review'))">
         Caja presencial
       </button>
-      <button type="button" [attr.aria-pressed]="section()==='operations'"
+      <button matButton="filled" type="button" [attr.aria-pressed]="section()==='operations'"
         (click)="showSection('operations')"
         [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||posPending()
           ||!(employee.ui_capabilities.includes('perucommerce_notifications_operate')
@@ -92,5 +92,5 @@
       </section>
     }
   }
-  <button class="pc-secondary" type="button" (click)="load()" [disabled]="busy()||ordersPending()||financePending()||legalPending()||operationsPending()||posPending()">Comprobar sesión</button>
+  <button matButton="outlined" class="pc-secondary" type="button" (click)="load()" [disabled]="busy()||ordersPending()||financePending()||legalPending()||operationsPending()||posPending()">Comprobar sesión</button>
 </section>

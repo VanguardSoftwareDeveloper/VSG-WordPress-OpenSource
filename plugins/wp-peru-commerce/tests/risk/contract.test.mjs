@@ -5,7 +5,9 @@
  *
  * P3 corte 3 (docs/48 §15): alineadas con OpenAPI 0.13.0-draft, esquema
  * 1.1.0 y los escenarios POS R69-37…R69-50. P4 añade R69-51 y R69-52 para
- * las pantallas (52 casos en total). Siguen sin ejecutarse.
+ * las pantallas y la corrección del 04-12-2026 añade R69-53 para el
+ * selector de cajas y el tema Material (53 casos en total). Siguen sin
+ * ejecutarse.
  *
  * Verifica la matriz independiente de expectativas, no prueba PHP/WP/SQL.
  */

@@ -19,8 +19,8 @@
     <div class="pc-panel pc-stack">
       @if(order()){<p>Pedido: {{order()}}</p>}
       @if(pending()){<p>La operación está pendiente de verificación. No significa que exista pago aprobado.</p>}
-      @if(payPrepared){<button type="button" (click)="goPay()">Continuar a Mercado Pago</button>}
-      @if(canTrack){<button type="button" class="pc-secondary" (click)="goTrack()">Abrir seguimiento privado</button>}
+      @if(payPrepared){<button matButton="filled" type="button" (click)="goPay()">Continuar a Mercado Pago</button>}
+      @if(canTrack){<button matButton="outlined" type="button" class="pc-secondary" (click)="goTrack()">Abrir seguimiento privado</button>}
       @if(!canTrack){<p>Si perdiste el enlace de seguimiento, solicita recuperación verificada al comercio.</p>}
     </div>
   }@else {
@@ -64,7 +64,7 @@
                     maxlength="120" autocomplete="off"
                     placeholder="Ejemplo: Miraflores">
                 </label>
-                <button type="button" class="pc-secondary" (click)="searchDistricts()"
+                <button matButton="outlined" type="button" class="pc-secondary" (click)="searchDistricts()"
                   [disabled]="busy()||districtBusy()">
                   {{districtBusy()?'Consultando distritos…':'Buscar distrito'}}
                 </button>
@@ -76,7 +76,7 @@
                   <ul class="pc-cards" aria-label="Resultados de búsqueda de distritos">
                     @for(item of districtMatches();track item.code){
                       <li class="pc-card">
-                        <button type="button" class="pc-secondary"
+                        <button matButton="outlined" type="button" class="pc-secondary"
                           (click)="chooseDistrict(item)"
                           [disabled]="busy()||districtBusy()||!item.delivery_available">
                           {{item.district}} — {{item.province}}, {{item.department}} ({{item.code}})
@@ -106,7 +106,7 @@
             }
           </fieldset>
         }
-        <button type="submit" [disabled]="busy()||cart.lines().length===0||missingKinds()">
+        <button matButton="filled" type="submit" [disabled]="busy()||cart.lines().length===0||missingKinds()">
           Verificar precio y disponibilidad
         </button>
       </form>
@@ -148,7 +148,7 @@
               </label>
             }
           </fieldset>
-          <button type="button" (click)="confirm()"
+          <button matButton="filled" type="button" (click)="confirm()"
             [disabled]="busy()||!accepted||methods().length===0||!bootstrap()?.policy_notice||!bootstrap()?.privacy_notice">
             {{method==='cash'?'Confirmar pedido sin cobro acreditado':'Continuar con intento de pago'}}
           </button>

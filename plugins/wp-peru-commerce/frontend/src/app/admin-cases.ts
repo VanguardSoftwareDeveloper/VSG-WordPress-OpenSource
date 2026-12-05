@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, OnChanges, output, signal, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import { PC_CONFIG } from './config';
 import type { AdminBootstrap } from './dto';
@@ -47,7 +48,7 @@ function positiveUnits(raw:string):number {
 
 @Component({
   selector:'pc-admin-cases',standalone:true,
-  imports:[FormsModule],templateUrl:'./admin-cases.html'
+  imports:[FormsModule,MatButton],templateUrl:'./admin-cases.html'
 })
 export class AdminCases implements OnChanges {
   readonly employee=input.required<AdminBootstrap>();

@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import type { AdminBootstrap } from './dto';
 import { centsAsSoles, checkReason, validSqlId } from './admin-finance-contract';
@@ -38,7 +39,7 @@ interface ReturnDraft {
 @Component({
   selector: 'pc-pos-returns',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, MatButton],
   templateUrl: './pos-returns.html',
 })
 export class PosReturns {

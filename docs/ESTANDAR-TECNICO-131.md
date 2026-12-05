@@ -8,8 +8,8 @@
 | --- | --- |
 | WordPress | **7.1.5**, última estable verificada del 18/11/2026. Para nuevos plugins declarar `Requires at least: 7.1.5` cuando el código esté implementado y compatible; actualizar para futuras estables. |
 | PHP | **8.3 mínimo** para nuevo desarrollo; comprobar también compatibilidad con ramas estables más recientes antes de distribuir. |
-| Angular | **22.3.0 estable** observada a 18/11/2026; actualizar a la última estable compatible al iniciar cada plugin. |
-| Angular Material + CDK | **22.3.0 estable** observada; usar componentes realmente necesarios y versión coordinada con Angular. |
+| Angular | **22.3.2 estable** verificada el 04-12-2026 en el registro npm (`npm view @angular/core version`); actualizar a la última estable compatible al iniciar cada plugin. |
+| Angular Material + CDK | **22.3.2 estable** verificada el 04-12-2026 en el registro npm y en material.angular.dev; usar componentes realmente necesarios y versión coordinada con Angular. `@angular/material` exige en `peerDependencies` **exactamente** la misma versión de `@angular/cdk`, así que los dos se declaran con el mismo rango y se actualizan juntos. Evitar los componentes con capa superpuesta (select, diálogo, menú, snackbar) cuando la interfaz vive dentro de un contenedor con tema propio: el CDK los monta en `body`. |
 | Build | Angular 22: Node `^22.22.3 || ^24.15.0 || ^26.0.0`, TypeScript `>=6.0.0 <6.1.0`, RxJS `^6.5.3 || ^7.4.0`. Registrar lockfile real al implementar. |
 
 **Hostinger:** su documentación dice que PHP 8.3 es predeterminado para sitios **nuevos**, con opción de PHP 8.5. No se consultó el PHP real de tu instalación. Cambiar la versión en hPanel puede impactar varios sitios del mismo plan.

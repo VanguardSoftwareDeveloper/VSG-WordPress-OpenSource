@@ -41,7 +41,7 @@
 | R8-15 | `POST /public/reclamaciones` | P | — | `ComplaintCreate` → `ComplaintReceipt` | PER-38, PER-48 | Sin cuenta; campos legales bajo J-01 |
 | R8-16 | `GET /public/ubigeo` | P | — | `—` → `UbigeoPage` | PER-01 | UBIGEO y cobertura pública |
 | R8-17 | `POST /webhooks/mercado-pago` | HMAC MP | — | `MPWebhookNotice` → `WebhookReceipt` | PER-04, PER-40 | Firma, inbox, GET autoritativo; nunca pago por body |
-| R8-19 | `GET /admin/bootstrap` | A/O | Sesión WP | `—` → `AdminBootstrap` | PER-56 | Capacidades UI orientativas |
+| R8-19 | `GET /admin/bootstrap` | A/O | Sesión WP | `—` → `AdminBootstrap` | PER-56 | Capacidades UI orientativas; `pos_registers` solo con `cash_session_operate` |
 | R8-20 | `GET /admin/orders` | A/O | perucommerce_orders_read | `—` → `AdminOrdersPage` | PER-06, PER-12 | Listado paginado, mínimo contacto |
 | R8-21 | `GET /admin/orders/{id}` | A/O | perucommerce_orders_read | `—` → `AdminOrder` | PER-05, PER-07, PER-08, PER-10 | Filtro de PII, financiero y auditoría por actor |
 | R8-22 | `POST /admin/orders/{id}/lines/{line_id}/fulfillment` | A/O | perucommerce_orders_fulfill | `FulfillmentChange` → `MutationResult` | PER-25, PER-26 | Solo transiciones físicas |

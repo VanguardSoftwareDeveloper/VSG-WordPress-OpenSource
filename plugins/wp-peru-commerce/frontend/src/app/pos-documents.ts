@@ -2,6 +2,7 @@ import {
   Component, OnInit, computed, inject, input, output, signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import type { AdminBootstrap } from './dto';
 import { centsAsSoles } from './admin-finance-contract';
@@ -38,7 +39,7 @@ const SALE_KINDS: {value: PosDocumentKind; label: string}[] = [
 @Component({
   selector: 'pc-pos-documents',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, MatButton],
   templateUrl: './pos-documents.html',
 })
 export class PosDocuments implements OnInit {

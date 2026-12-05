@@ -140,12 +140,13 @@ final class Settings_Service
                         'enabled' => $payload['pos']['enabled'],
                         'registers' => \array_map(
                             static fn (array $r): array => [
-                                'code' => $r['code'], 'label' => $r['label'],
+                                'register_code' => $r['register_code'],
+                                'label' => $r['label'],
                             ],
                             $payload['pos']['registers']
                         ),
                     ];
-                    $codes = \array_column($nextPos['registers'], 'code');
+                    $codes = \array_column($nextPos['registers'], 'register_code');
                     foreach ($tx->lockOpenCashSessions() as $open) {
                         if (true !== $nextPos['enabled']
                             || !\in_array((string) $open['register_code'], $codes, true)) {

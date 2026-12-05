@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import type { AdminBootstrap } from './dto';
 import { utcMinute } from './admin-agenda-contract';
@@ -19,7 +20,7 @@ interface PendingReconciliation {
 /** La proyección R8-29 no incluye case_phase. Solamente el filtro OPEN permite decidir. */
 @Component({
   selector:'pc-admin-reconciliation',standalone:true,
-  imports:[FormsModule],templateUrl:'./admin-reconciliation.html'
+  imports:[FormsModule,MatButton],templateUrl:'./admin-reconciliation.html'
 })
 export class AdminReconciliation implements OnInit {
   readonly employee=input.required<AdminBootstrap>();

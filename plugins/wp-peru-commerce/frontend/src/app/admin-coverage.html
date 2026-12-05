@@ -4,7 +4,7 @@
       <h3 id="pc-coverage-heading">Cobertura distrital y tarifas</h3>
       <p class="pc-muted">Solo A. Fuente INEI activa y versión CAS. Las tarifas nuevas nunca reescriben pedidos ya cotizados o confirmados.</p>
     </div>
-    <button type="button" class="pc-secondary" (click)="load()" [disabled]="loading()||busy()">Consultar R8-51</button>
+    <button matButton="outlined" type="button" class="pc-secondary" (click)="load()" [disabled]="loading()||busy()">Consultar R8-51</button>
   </div>
   @if(!allowed()){<p>La administración de cobertura no está autorizada.</p>}
   @else{
@@ -16,9 +16,9 @@
         <h4>Edición pendiente para distrito {{attempt.entries[0].ubigeo_code}}</h4>
         <p>Se conserva el mismo expected_version e idempotency_key. Reintentar no envía una segunda tarifa diferente.</p>
         <div class="pc-actions">
-          <button type="button" (click)="save()" [disabled]="busy()||blocked()">Reintentar igual</button>
-          <button type="button" class="pc-secondary" (click)="load()" [disabled]="busy()">Consultar cobertura vigente</button>
-          <button type="button" class="pc-secondary" (click)="abandon()" [disabled]="busy()">Descartar tras verificar</button>
+          <button matButton="filled" type="button" (click)="save()" [disabled]="busy()||blocked()">Reintentar igual</button>
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="load()" [disabled]="busy()">Consultar cobertura vigente</button>
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="abandon()" [disabled]="busy()">Descartar tras verificar</button>
         </div>
       </section>
     }
@@ -38,7 +38,7 @@
               <strong>{{entry.ubigeo_code}}</strong> · {{entry.enabled?'Habilitado':'Deshabilitado'}}
               <p>Tarifa registrada S/ {{centsToSoles(entry.fee_cents)}}</p>
             </div>
-            <button type="button" class="pc-secondary" (click)="choose(entry)"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="choose(entry)"
               [disabled]="busy()||blocked()||pending()!==null">
               Editar
             </button>
@@ -48,7 +48,7 @@
       @if(filtered().length>30){
         <p class="pc-muted">Mostrando 30 de {{filtered().length}} reglas. Filtra por UBIGEO para elegir otra.</p>
       }
-      <button type="button" class="pc-secondary" (click)="newDistrict()"
+      <button matButton="outlined" type="button" class="pc-secondary" (click)="newDistrict()"
         [disabled]="busy()||blocked()||pending()!==null">Configurar otro distrito del dataset activo</button>
       @if(freshRequired()){
         <p class="pc-alert" role="status">El cambio fue aceptado, pero se requiere una nueva lectura R8-51 antes de editar otra regla.</p>
@@ -72,7 +72,7 @@
         </label>
         <p>R8-52 recibe solo esta entrada, conserva las demás y verifica dataset/locks. No equivale a aprobar un importador INEI ficticio ni valida mapas externos.</p>
       </fieldset>
-      <button type="button" (click)="save()"
+      <button matButton="filled" type="button" (click)="save()"
         [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Guardar regla con CAS R8-52</button>
     }
   }

@@ -23,6 +23,7 @@
             "tsConfig": "tsconfig.app.json",
             "assets": [],
             "styles": [
+              "src/theme.scss",
               "src/styles.css"
             ],
             "scripts": [],

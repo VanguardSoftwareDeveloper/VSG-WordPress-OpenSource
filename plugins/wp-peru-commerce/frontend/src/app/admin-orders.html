@@ -19,13 +19,13 @@
         <p>{{attempt.description}}</p>
         <p class="pc-muted">Se conserva el mismo cuerpo y la misma clave de idempotencia. Un 409 no debe resolverse creando a ciegas otro despacho, cobro, cancelación ni caso.</p>
         <div class="pc-actions">
-          <button type="button" (click)="submit(attempt.action)"
+          <button matButton="filled" type="button" (click)="submit(attempt.action)"
             [disabled]="actionBusy()||detailBusy()||listBusy()">
             Reintentar el mismo intento
           </button>
-          <button type="button" class="pc-secondary" (click)="reloadDetail(attempt.orderId)"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="reloadDetail(attempt.orderId)"
             [disabled]="actionBusy()||detailBusy()">Consultar pedido y versiones</button>
-          <button type="button" class="pc-secondary" (click)="abandonPending()"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="abandonPending()"
             [disabled]="actionBusy()||detailBusy()||listBusy()">
             Descartar intento tras verificar el resultado
           </button>
@@ -37,7 +37,7 @@
       <section class="pc-panel pc-stack" aria-labelledby="pc-order-list-heading">
         <div class="pc-row">
           <h3 id="pc-order-list-heading">Lista de pedidos</h3>
-          <button type="button" class="pc-secondary" (click)="loadOrders()"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="loadOrders()"
             [disabled]="listBusy()||actionBusy()">Actualizar</button>
         </div>
         <div class="pc-grid">
@@ -73,7 +73,7 @@
               @if(order.fulfillment_summary){
                 <p>Resumen operativo: {{order.fulfillment_summary}}</p>
               }
-              <button type="button" class="pc-secondary" (click)="openOrder(order.id)"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="openOrder(order.id)"
                 [disabled]="actionBusy()||detailBusy()||pending()!==null">
                 Ver detalle autorizado
               </button>
@@ -81,12 +81,12 @@
           }
         </ul>
         <div class="pc-actions">
-          <button type="button" class="pc-secondary" (click)="movePage(-1)"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="movePage(-1)"
             [disabled]="page()<=1||listBusy()||detailBusy()||pending()!==null">
             Anterior
           </button>
           <span aria-live="polite">Página {{page()}}</span>
-          <button type="button" class="pc-secondary" (click)="movePage(1)"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="movePage(1)"
             [disabled]="!hasMore()||listBusy()||detailBusy()||pending()!==null">
             Siguiente
           </button>
@@ -111,9 +111,9 @@
             <p class="pc-muted">ID {{order.id}} · versión del pedido {{order.row_version}} · estado {{order.order_state}}</p>
           </div>
           <div class="pc-actions">
-            <button type="button" class="pc-secondary" (click)="reloadDetail()"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="reloadDetail()"
               [disabled]="detailBusy()||actionBusy()">Releer detalle</button>
-            <button type="button" class="pc-secondary" (click)="closeOrder()"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="closeOrder()"
               [disabled]="actionBusy()||pending()!==null">Cerrar detalle</button>
           </div>
         </div>
@@ -163,7 +163,7 @@
                   </div>
                   <p class="pc-muted">Salidas físicas no equivalen a entregas confirmadas. Una reducción parcial se tramita mediante expediente específico, no reescribiendo quantity.</p>
                 }
-                <button type="button" class="pc-secondary"
+                <button matButton="outlined" type="button" class="pc-secondary"
                   (click)="selectLine(line.line_id)" [disabled]="actionBusy()||pending()!==null">
                   Seleccionar línea para tareas permitidas
                 </button>
@@ -179,7 +179,7 @@
                 <h4 id="pc-line-task-heading">Tareas de línea {{line.line_id}}</h4>
                 <p class="pc-muted">Estado {{line.fulfillment_state}} · versión {{line.row_version}} · pedido {{order.order_state}}</p>
               </div>
-              <button type="button" class="pc-secondary" (click)="selectedLineId.set(null)"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="selectedLineId.set(null)"
                 [disabled]="actionBusy()||pending()!==null">Cerrar tareas</button>
             </div>
 
@@ -202,7 +202,7 @@
                 </label>
                 <p class="pc-muted">El servidor verifica modalidad delivery/recojo, línea, recursos y cantidad pendiente. Una línea LISTO solo se despacha para delivery o se entrega directamente en recojo. ENTREGADO después de despacho no descuenta stock dos veces.</p>
               </fieldset>
-              <button type="button" (click)="submit('fulfillment')"
+              <button matButton="filled" type="button" (click)="submit('fulfillment')"
                 [disabled]="actionBusy()||detailBusy()||pending()!==null">
                 Registrar transición física
               </button>
@@ -216,7 +216,7 @@
                 </label>
                 <p class="pc-muted">Solo antes de salida o prestación, y sin dinero histórico que requiera ajuste financiero. La visualización PENDIENTE_COBRO no acredita ausencia de movimientos anteriores; el servidor vuelve a comprobar toda la historia. No es reducción parcial de unidades.</p>
               </fieldset>
-              <button type="button" class="pc-secondary" (click)="submit('cancel')"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="submit('cancel')"
                 [disabled]="actionBusy()||detailBusy()||pending()!==null">
                 Enviar cancelación elegible al servidor
               </button>
@@ -234,7 +234,7 @@
                     maxlength="500" autocomplete="off">
                 </label>
               </fieldset>
-              <button type="button" class="pc-secondary" (click)="submit('incident')"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="submit('incident')"
                 [disabled]="actionBusy()||detailBusy()||pending()!==null">
                 Abrir expediente para revisión administrativa
               </button>
@@ -261,7 +261,7 @@
               </label>
               <p class="pc-muted">No se registra monto de billetes ni vuelto. No se acredita pago por marcar la casilla: R8-24 comprueba modalidad, saldo, versión e historial.</p>
             </fieldset>
-            <button type="button" (click)="submit('cash')"
+            <button matButton="filled" type="button" (click)="submit('cash')"
               [disabled]="!cashAttestation||actionBusy()||detailBusy()||pending()!==null">
               Registrar recepción de efectivo verificada
             </button>
@@ -292,7 +292,7 @@
                 <textarea [(ngModel)]="deliveryReason" maxlength="1000"></textarea>
               </label>
             </fieldset>
-            <button type="button" class="pc-secondary" (click)="submit('delivery')"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="submit('delivery')"
               [disabled]="actionBusy()||detailBusy()||pending()!==null">
               Registrar propuesta de nueva dirección
             </button>

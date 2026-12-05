@@ -15,7 +15,7 @@
       <section class="pc-panel pc-stack" aria-labelledby="pc-finance-order-heading">
         <div class="pc-row">
           <h3 id="pc-finance-order-heading">Seleccionar pedido para revisión administrativa</h3>
-          <button type="button" class="pc-secondary" (click)="loadRecent()"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="loadRecent()"
             [disabled]="busy()||listing()">Consultar recientes</button>
         </div>
         <p class="pc-muted">El número de pedido y el indicador monetario no constituyen evidencia de acreditación o un saldo disponible. Se requiere leer cada pedido y sus operaciones autorizadas.</p>
@@ -23,7 +23,7 @@
           <input type="text" inputmode="numeric" maxlength="20" [(ngModel)]="orderId"
             [disabled]="hasPending||busy()||reading()" autocomplete="off">
         </label>
-        <button type="button" (click)="chooseOrder(orderId)"
+        <button matButton="filled" type="button" (click)="chooseOrder(orderId)"
           [disabled]="hasPending||busy()||reading()||!orderId">
           Leer pedido y versiones (R8-21)
         </button>
@@ -35,16 +35,16 @@
                 <strong>Pedido {{item.order_number}} · {{item.id}}</strong>
                 <p>{{item.order_state}} · {{money(item.total_cents)}} · indicador {{item.payment_indicator}}</p>
               </div>
-              <button type="button" class="pc-secondary" (click)="chooseOrder(item.id)"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="chooseOrder(item.id)"
                 [disabled]="hasPending||busy()||reading()">Revisar</button>
             </li>
           }
         </ul>
         <div class="pc-actions">
-          <button type="button" class="pc-secondary" (click)="pageRecent(-1)"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="pageRecent(-1)"
             [disabled]="hasPending||listing()||recentPage()<=1">Anterior</button>
           <span>Página {{recentPage()}}</span>
-          <button type="button" class="pc-secondary" (click)="pageRecent(1)"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="pageRecent(1)"
             [disabled]="hasPending||listing()||!recentMore()">Siguiente</button>
         </div>
       </section>
@@ -55,12 +55,12 @@
           <p>{{attempt.context}} · pedido {{attempt.orderId}}.</p>
           <p class="pc-muted">El body, expected_version y UUID original quedan intactos para un único reintento. Un 409, error de red o 5xx no autoriza un segundo cargo, devolución ni asiento.</p>
           <div class="pc-actions">
-            <button type="button" (click)="submit(attempt.kind)" [disabled]="busy()||reading()">
+            <button matButton="filled" type="button" (click)="submit(attempt.kind)" [disabled]="busy()||reading()">
               Reintentar exactamente el mismo intento
             </button>
-            <button type="button" class="pc-secondary" (click)="loadOrder(attempt.orderId)"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="loadOrder(attempt.orderId)"
               [disabled]="busy()||reading()">Consultar pedido sin perder intento</button>
-            <button type="button" class="pc-secondary" (click)="abandon()"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="abandon()"
               [disabled]="busy()||reading()">Descartar tras verificar resultado</button>
           </div>
         </section>
@@ -77,7 +77,7 @@
               <h3 id="pc-finance-detail-heading">Pedido {{current.order_number}}</h3>
               <p class="pc-muted">ID {{current.id}} · versión global {{current.row_version}} · estado {{current.order_state}}</p>
             </div>
-            <button type="button" class="pc-secondary" (click)="loadOrder(current.id)"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="loadOrder(current.id)"
               [disabled]="reading()||busy()">Releer pedido</button>
           </div>
           <div class="pc-grid">
@@ -155,7 +155,7 @@
                     Verifiqué el evento original de recepción en efectivo y el cambio neto. El servidor comprobará proveedor, cuenta y saldo.
                   </label>
                 </fieldset>
-                <button type="button" (click)="submit('cash-correction')"
+                <button matButton="filled" type="button" (click)="submit('cash-correction')"
                   [disabled]="hasPending||busy()||needsRefresh()">Registrar asiento correctivo</button>
               }@else{
                 <p class="pc-muted">No hay evento inicial visible en la proyección financiera: no registrar un source_event_id supuesto.</p>
@@ -196,7 +196,7 @@
                   Examiné saldo comercial y obligaciones: el ajuste no es cobro, reembolso ejecutado ni autorización para reescribir quantity.
                 </label>
               </fieldset>
-              <button type="button" (click)="submit('adjustment')"
+              <button matButton="filled" type="button" (click)="submit('adjustment')"
                 [disabled]="hasPending||busy()||needsRefresh()">Registrar ajuste de obligación</button>
             </section>
           }
@@ -232,7 +232,7 @@
                     Comprobé efectivamente fuera del plugin la devolución y su constancia, importe y medio. No estoy solicitando ejecutar un reembolso.
                   </label>
                 </fieldset>
-                <button type="button" (click)="submit('refund')"
+                <button matButton="filled" type="button" (click)="submit('refund')"
                   [disabled]="hasPending||busy()||needsRefresh()">
                   Registrar reembolso ya verificado, sin llamar al proveedor
                 </button>
@@ -294,7 +294,7 @@
                   Revisé la existencia y legitimidad del documento en su emisor externo; el registro en PeruCommerce no lo valida ante SUNAT.
                 </label>
               </fieldset>
-              <button type="button" (click)="submit('document')"
+              <button matButton="filled" type="button" (click)="submit('document')"
                 [disabled]="hasPending||busy()||needsRefresh()">Registrar referencia externa (no emitir)</button>
             </section>
           }
@@ -324,7 +324,7 @@
                   Verifiqué el posible impacto en dinero acreditado, tarifa y crédito comercial; no supongo que proponer equivalga a aprobar ni que exista refund.
                 </label>
               </fieldset>
-              <button type="button" class="pc-secondary" (click)="submit('delivery-approval')"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="submit('delivery-approval')"
                 [disabled]="hasPending||busy()||needsRefresh()">
                 Solicitar aprobación con revalidación financiera del backend
               </button>

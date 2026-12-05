@@ -5,7 +5,7 @@
       <p class="pc-muted">Gestión de productos y variantes en PEN; cada operación comprueba su permiso y versión en el servidor.</p>
     </div>
     @if(canEdit()){
-      <button type="button" (click)="startCreate()" [disabled]="busy()||hasPending()">
+      <button matButton="filled" type="button" (click)="startCreate()" [disabled]="busy()||hasPending()">
         Crear producto
       </button>
     }
@@ -35,7 +35,7 @@
         </label>
       </div>
       <div class="pc-actions">
-        <button type="button" class="pc-secondary" (click)="refresh()"
+        <button matButton="outlined" type="button" class="pc-secondary" (click)="refresh()"
           [disabled]="loading()||busy()">Recargar listado</button>
       </div>
       @if(loading()){<p role="status">Consultando productos y versiones…</p>}
@@ -62,19 +62,19 @@
               }
             </p>
             <div class="pc-actions">
-              <button type="button" class="pc-secondary" (click)="select(p)"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="select(p)"
                 [disabled]="busy()||hasPending()">Ver detalle</button>
-              <button type="button" class="pc-secondary" (click)="edit(p)"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="edit(p)"
                 [disabled]="busy()||hasPending()">Editar producto</button>
             </div>
           </li>
         }
       </ul>
       <div class="pc-actions">
-        <button type="button" class="pc-secondary" (click)="pageChanged(-1)"
+        <button matButton="outlined" type="button" class="pc-secondary" (click)="pageChanged(-1)"
           [disabled]="page()===1||loading()||busy()||hasPending()">Anterior</button>
         <span>Página {{page()}}</span>
-        <button type="button" class="pc-secondary" (click)="pageChanged(1)"
+        <button matButton="outlined" type="button" class="pc-secondary" (click)="pageChanged(1)"
           [disabled]="!hasMore()||loading()||busy()||hasPending()">Siguiente</button>
       </div>
     </div>
@@ -210,14 +210,14 @@
                   </div>
                 }
                 @if(!v.id){
-                  <button type="button" class="pc-secondary" (click)="removeVariant(index)">
+                  <button matButton="outlined" type="button" class="pc-secondary" (click)="removeVariant(index)">
                     Retirar variante sin guardar
                   </button>
                 }
               </fieldset>
             }
             <div class="pc-actions">
-              <button type="button" class="pc-secondary" (click)="addVariant()"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="addVariant()"
                 [disabled]="form.variants.length>=100||busy()||hasPending()">
                 Añadir variante
               </button>
@@ -225,17 +225,17 @@
           </section>
         }
         <div class="pc-actions">
-          <button type="button" (click)="save()" [disabled]="busy()">
+          <button matButton="filled" type="button" (click)="save()" [disabled]="busy()">
             {{hasPending()?'Reintentar exactamente el mismo guardado':'Guardar producto'}}
           </button>
-          <button type="button" class="pc-secondary" (click)="cancelForm()"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="cancelForm()"
             [disabled]="busy()||hasPending()">Cerrar editor</button>
         </div>
         @if(hasPending()){
           <p class="pc-alert" role="status">
             Resultado pendiente o en conflicto: la clave del intento está retenida y los cambios del formulario no se envían nuevamente con una clave diferente.
           </p>
-          <button type="button" class="pc-secondary" (click)="abandonPending()" [disabled]="busy()">
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="abandonPending()" [disabled]="busy()">
             Descartar intento solo después de verificar el resultado
           </button>
         }
@@ -250,7 +250,7 @@
             <p class="pc-muted">Producto {{selected.id}} · {{selected.visibility}} · versión catálogo {{selected.row_version}}</p>
           </div>
           @if(!mode){
-            <button class="pc-secondary" type="button" (click)="edit(selected)"
+            <button matButton="outlined" class="pc-secondary" type="button" (click)="edit(selected)"
               [disabled]="busy()||hasPending()">Editar</button>
           }
         </div>
@@ -284,14 +284,14 @@
             </fieldset>
             <div class="pc-actions">
               @if(canHide() && selected.visibility!=='hidden'){
-                <button type="button" class="pc-secondary"
+                <button matButton="outlined" type="button" class="pc-secondary"
                   (click)="changeVisibility('hidden')"
                   [disabled]="busy()||(hasPending()&&pendingVisibilityTarget()!=='hidden')">
                   {{hasPending()?'Reintentar el cambio':'Ocultar producto'}}
                 </button>
               }
               @if(canPublish() && selected.visibility!=='published'){
-                <button type="button" (click)="changeVisibility('published')"
+                <button matButton="filled" type="button" (click)="changeVisibility('published')"
                   [disabled]="busy()||(hasPending()&&pendingVisibilityTarget()!=='published')">
                   {{hasPending()?'Reintentar el cambio':'Publicar producto'}}
                 </button>
@@ -304,7 +304,7 @@
               {{pendingTarget==='published'?'publicado':'oculto'}} conserva su
               versión y clave de idempotencia. Comprueba el estado actual
               antes de descartar o repetir.</p>
-            <button type="button" class="pc-secondary" (click)="abandonPending()"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="abandonPending()"
               [disabled]="busy()">Descartar intento de visibilidad tras verificar</button>
           }
           @if(selected.kind==='physical'&&canStock()){

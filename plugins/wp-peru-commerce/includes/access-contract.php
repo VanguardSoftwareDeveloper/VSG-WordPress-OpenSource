@@ -339,7 +339,7 @@ final class Access_Contract
             'session' => true,
             'deny' => true,
             'inputs' => [],
-            'outputs' => ['user_id', 'role_label', 'ui_capabilities', 'business_name'],
+            'outputs' => ['user_id', 'role_label', 'ui_capabilities', 'business_name', 'pos_registers'],
             'never' => ['access_token', 'webhook_secret', 'tracking_secret', 'digital_token', 'code', 'idempotency_key', 'raw_provider_payload', 'private_storage_key'],
             'strict' => true,
             'guard' => false,

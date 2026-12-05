@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import type { AdminBootstrap } from './dto';
 import {
@@ -13,7 +14,7 @@ function message(e:unknown):string {
 }
 
 @Component({
-  selector:'pc-admin-coverage',standalone:true,imports:[FormsModule],
+  selector:'pc-admin-coverage',standalone:true,imports:[FormsModule,MatButton],
   templateUrl:'./admin-coverage.html'
 })
 export class AdminCoverage implements OnInit {

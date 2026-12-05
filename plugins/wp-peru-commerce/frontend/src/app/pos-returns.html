@@ -22,7 +22,7 @@
           registrada. Repetirla con otra clave devolvería stock y dinero dos
           veces.</p>
         <div class="pc-actions">
-          <button type="button" (click)="retry()" [disabled]="busy()">
+          <button matButton="filled" type="button" (click)="retry()" [disabled]="busy()">
             Reintentar con la misma clave</button>
         </div>
       </div>
@@ -36,7 +36,7 @@
       <p class="pc-muted">Si el pedido es del canal web, el servidor lo
         rechaza: esa devolución se gestiona desde Pedidos.</p>
       <div class="pc-actions">
-        <button type="submit" class="pc-secondary" [disabled]="blocked()">
+        <button matButton="outlined" type="submit" class="pc-secondary" [disabled]="blocked()">
           {{ loading() ? 'Buscando…' : 'Buscar pedido' }}</button>
       </div>
     </form>
@@ -143,7 +143,7 @@
           personales.</p>
 
         <div class="pc-actions">
-          <button type="submit" [disabled]="blocked() || !chosenCount()">
+          <button matButton="filled" type="submit" [disabled]="blocked() || !chosenCount()">
             {{ busy() ? 'Registrando…' : 'Registrar devolución' }}</button>
         </div>
       </form>

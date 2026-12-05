@@ -4,7 +4,7 @@
       <h3 id="pc-diagnostics-title">Diagnóstico seguro de la instalación</h3>
       <p class="pc-muted">Solo lectura A con R8-49. Sin tokens, rutas privadas, logs brutos, SQL ni pruebas de proveedor ejecutadas.</p>
     </div>
-    <button type="button" class="pc-secondary" (click)="load()" [disabled]="loading()">Consultar señales</button>
+    <button matButton="outlined" type="button" class="pc-secondary" (click)="load()" [disabled]="loading()">Consultar señales</button>
   </div>
   @if(!allowed()){
     <p>No hay autorización para consultar diagnósticos del comercio.</p>

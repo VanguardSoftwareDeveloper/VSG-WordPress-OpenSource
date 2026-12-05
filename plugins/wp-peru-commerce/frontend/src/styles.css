@@ -21,22 +21,30 @@
 .pc-app-root h2{font-size:1.25rem}
 .pc-app-root p{margin:8px 0}
 .pc-app-root a{color:var(--pc-accent);text-underline-offset:3px}
-.pc-app-root button,.pc-app-root input,.pc-app-root select,.pc-app-root textarea{font:inherit}
-.pc-app-root button,.pc-app-root .pc-action{
+.pc-app-root button:not([matButton]),.pc-app-root input,.pc-app-root select,.pc-app-root textarea{font:inherit}
+.pc-app-root button:not([matButton]),.pc-app-root .pc-action{
   display:inline-flex;justify-content:center;align-items:center;
   min-width:44px;min-height:44px;padding:8px 16px;
   border:1px solid var(--pc-accent);border-radius:8px;
   background:var(--pc-accent);color:var(--pc-accent-text);
   text-decoration:none;cursor:pointer;font-weight:600
 }
-.pc-app-root button.pc-secondary,.pc-app-root .pc-action.pc-secondary{background:white;color:var(--pc-accent)}
-.pc-app-root button:disabled,.pc-app-root .pc-action[aria-disabled="true"]{opacity:.6;cursor:not-allowed}
+.pc-app-root button.pc-secondary:not([matButton]),.pc-app-root .pc-action.pc-secondary{background:white;color:var(--pc-accent)}
+.pc-app-root button:not([matButton]):disabled,.pc-app-root .pc-action[aria-disabled="true"]{opacity:.6;cursor:not-allowed}
 .pc-app-root :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #0c7eaa;outline-offset:3px}
-.pc-app-root :is(input,select,textarea){max-width:100%;min-height:44px;border:1px solid #647b71;border-radius:7px;padding:8px;background:#fff;color:var(--pc-ink)}
+.pc-app-root :is(input,select,textarea):not([matNativeControl]){max-width:100%;min-height:44px;border:1px solid #647b71;border-radius:7px;padding:8px;background:#fff;color:var(--pc-ink)}
 .pc-app-root textarea{min-height:86px}
 .pc-app-root label{display:grid;gap:4px;font-weight:600}
 .pc-app-root label:has(input[type="checkbox"]),.pc-app-root label:has(input[type="radio"]){display:flex;align-items:center;gap:10px}
 .pc-app-root input[type="checkbox"],.pc-app-root input[type="radio"]{width:22px;min-height:22px;height:22px;accent-color:var(--pc-accent)}
+/* Puente con Angular Material: el tema vive en theme.scss y pinta los
+   componentes; aquí solo se conserva el diseño del producto (alto
+   táctil, radio de 8 px y el verde del secundario) y se excluye a los
+   botones Material de las reglas genéricas de <button>, que los
+   repintarían. */
+.pc-app-root :is(button,a)[matButton]{min-height:44px;border-radius:8px;font-weight:600}
+.pc-app-root [matButton="outlined"]{background:#fff;border-color:var(--pc-accent);color:var(--pc-accent)}
+.pc-app-root mat-form-field{width:100%}
 .pc-app-root .pc-fieldset{border:1px solid var(--pc-border);border-radius:10px;padding:16px;margin:18px 0}
 .pc-app-root fieldset legend{font-weight:700;padding:0 6px}
 .pc-app-root .pc-form{display:grid;gap:16px}

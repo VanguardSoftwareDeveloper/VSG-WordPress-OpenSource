@@ -160,11 +160,19 @@ export interface ActionGrantResult {
 }
 export interface CaseAccepted {case_id: SqlId; accepted: true; review_required: boolean;}
 export interface DigitalSessionAck {right_id: SqlId; expires_at_utc: string;}
+/** Caja configurada que R8-19 publica a quien opera caja. */
+export interface PosRegisterOption {register_code: string; label: string;}
 export interface AdminBootstrap {
   user_id: SqlId;
   role_label?: 'A'|'O';
   business_name?: string;
   ui_capabilities: string[];
+  /**
+   * Solo con cash_session_operate; vacía con el POS desactivado,
+   * cuando ninguna caja es operable. Ausente para quien no opera
+   * caja: no es una lista de ajustes, es lo que puede abrirse.
+   */
+  pos_registers?: PosRegisterOption[];
 }
 export interface DiagnosticsSafe {
   https_available: boolean;

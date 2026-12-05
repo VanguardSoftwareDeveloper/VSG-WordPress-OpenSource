@@ -251,7 +251,7 @@ Era **pendiente en el corte histórico completar OpenAPI 3.1 por operación** co
 | R8-15 | PER-38, PER-48 | `ComplaintCreate` → `ComplaintReceipt` + `ComplaintReceiptCopy` | kind, claimant, representative?, subject, claimed_amount_cents?, description, request, idempotency_key, datos condicionales J-01 | receipt_number, submitted_at, merchant_name?, receipt_reference?, receipt_copy (hoja íntegra imprimible) | none; mismo formulario y contexto, no GET por folio |
 | R8-16 | PER-01 | `—` → `UbigeoPage` | sin body | items, dataset_version, page, per_page, has_more | none |
 | R8-17 | PER-04, PER-40 | `WebhookNotice` → `WebhookAck` | type, data, action | received | none |
-| R8-19 | PER-56 | `—` → `AdminBootstrap` | sin body | user_id, role_label, ui_capabilities, business_name | staff |
+| R8-19 | PER-56 | `—` → `AdminBootstrap` | sin body | user_id, role_label, ui_capabilities, business_name, pos_registers (solo con `cash_session_operate`; `register_code` y etiqueta de las cajas configuradas, vacía con el POS desactivado) | staff |
 | R8-20 | PER-06, PER-12 | `—` → `AdminOrdersPage` | sin body | items, page, per_page, has_more | orders_read |
 | R8-21 | PER-05, PER-07, PER-08, PER-10 | `—` → `AdminOrder` | sin body | id, order_number, order_state, row_version, lines, total_cents, contact_for_task, payment_indicator, delivery_snapshot, operational_events | orders_read |
 | R8-22 | PER-25, PER-26 | `FulfillmentChange` → `MutationResult` | target, expected_version, evidence, idempotency_key | operation_id, entity_id, row_version, result, public_status | orders_fulfill |

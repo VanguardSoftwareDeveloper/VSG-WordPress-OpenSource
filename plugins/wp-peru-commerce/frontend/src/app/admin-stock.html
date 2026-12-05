@@ -25,14 +25,14 @@
         [disabled]="busy()||hasPending"></textarea>
     </label>
     <div class="pc-actions">
-      <button type="button" (click)="adjust()" [disabled]="busy()||!selected">
+      <button matButton="filled" type="button" (click)="adjust()" [disabled]="busy()||!selected">
         {{hasPending?'Reintentar el mismo ajuste':'Registrar ajuste'}}
       </button>
       @if(hasPending){
-        <button type="button" class="pc-secondary" (click)="changed.emit()" [disabled]="busy()">
+        <button matButton="outlined" type="button" class="pc-secondary" (click)="changed.emit()" [disabled]="busy()">
           Consultar saldo actual
         </button>
-        <button type="button" class="pc-secondary" (click)="abandon()" [disabled]="busy()">
+        <button matButton="outlined" type="button" class="pc-secondary" (click)="abandon()" [disabled]="busy()">
           Descartar intento tras verificar
         </button>
       }

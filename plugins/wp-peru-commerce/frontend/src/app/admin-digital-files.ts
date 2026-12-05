@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, OnChanges, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import {
   type AdminProduct, type AdminDigitalSlot, type AdminVariant,
@@ -15,7 +16,7 @@ interface FileAttempt {
 @Component({
   selector:'pc-admin-digital-files',
   standalone:true,
-  imports:[FormsModule],
+  imports:[FormsModule,MatButton],
   templateUrl:'./admin-digital-files.html',
 })
 export class AdminDigitalFiles implements OnChanges {

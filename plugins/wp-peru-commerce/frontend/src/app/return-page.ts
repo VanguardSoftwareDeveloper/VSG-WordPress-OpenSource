@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import { soles, type GuestOrder } from './dto';
 
@@ -7,7 +8,7 @@ import { soles, type GuestOrder } from './dto';
  * Solo la cookie guest de un pedido permite leer la fuente WordPress.
  */
 @Component({
-  selector:'pc-return',standalone:true,templateUrl:'./return-page.html'
+  selector:'pc-return',standalone:true,imports:[MatButton],templateUrl:'./return-page.html'
 })
 export class ReturnPage implements OnInit {
   readonly api=inject(PcApi);

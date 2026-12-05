@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import type { AdminBootstrap } from './dto';
 import {
@@ -53,7 +54,7 @@ function cloneRules(source:WeeklyWindow[]):WeeklyWindow[] {
 @Component({
   selector:'pc-admin-agenda',
   standalone:true,
-  imports:[FormsModule],
+  imports:[FormsModule,MatButton],
   templateUrl:'./admin-agenda.html',
 })
 export class AdminAgenda implements OnInit {

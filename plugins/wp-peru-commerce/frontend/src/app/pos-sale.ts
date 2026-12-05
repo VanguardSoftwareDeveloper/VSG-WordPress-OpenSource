@@ -2,6 +2,7 @@ import {
   Component, computed, inject, input, OnDestroy, output, signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi, queryValue } from './api';
 import type { AdminBootstrap } from './dto';
 import { centsAsSoles, validSqlId } from './admin-finance-contract';
@@ -38,7 +39,7 @@ interface CartLine {
 @Component({
   selector: 'pc-pos-sale',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, MatButton],
   templateUrl: './pos-sale.html',
 })
 export class PosSale implements OnDestroy {

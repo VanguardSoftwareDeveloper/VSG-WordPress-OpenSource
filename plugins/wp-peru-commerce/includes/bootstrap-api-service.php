@@ -150,12 +150,36 @@ final class Bootstrap_Api_Service
             static fn (Transaction_Context $tx): array =>
                 Settings_Store::readWithin($tx)['settings']
         );
-        return [
+        $capabilities = self::readyCapabilities($role);
+        $response = [
             'user_id' => (string) $user,
             'role_label' => $role,
-            'ui_capabilities' => self::readyCapabilities($role),
+            'ui_capabilities' => $capabilities,
             'business_name' => self::safeName($settings['business']['business_name'] ?? null),
         ];
+        // Ampliación aprobada el 04-12-2026: quien opera caja elige entre
+        // las cajas configuradas en lugar de teclear su código. Solo código
+        // y etiqueta, y solo con el POS activo: ni el resto de los ajustes
+        // POS, ni movimientos, ni saldos, ni datos de otras personas. Con
+        // el POS desactivado la lista va vacía porque ninguna caja es
+        // operable (D-216: R8-73 responde 423 pc_module_not_ready).
+        // El campo se llama register_code en todo el producto: 'code'
+        // está en la lista 'never' de R8-19/45/46 y la proyección lo
+        // elimina a cualquier profundidad, de modo que una clave 'code'
+        // jamás llegaría al cliente.
+        if (\in_array('perucommerce_cash_session_operate', $capabilities, true)) {
+            $pos = Settings_Store::posState($settings);
+            $response['pos_registers'] = true === $pos['enabled']
+                ? \array_values(\array_map(
+                    static fn (array $register): array => [
+                        'register_code' => (string) $register['register_code'],
+                        'label' => (string) $register['label'],
+                    ],
+                    $pos['registers']
+                ))
+                : [];
+        }
+        return $response;
     }
 
     /** @return array{settings:array<string,mixed>,legal_ready:bool,policy_notice:?string,privacy_notice:?string} */

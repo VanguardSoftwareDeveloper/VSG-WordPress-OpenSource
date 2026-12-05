@@ -1,12 +1,13 @@
 import { Component, computed, inject, input, OnChanges, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import type { AdminProduct, AdminVariant, MutationResult, StockAdjustmentRequest } from './admin-catalog-contract';
 
 @Component({
   selector:'pc-admin-stock',
   standalone:true,
-  imports:[FormsModule],
+  imports:[FormsModule,MatButton],
   templateUrl:'./admin-stock.html'
 })
 export class AdminStock implements OnChanges {

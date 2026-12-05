@@ -17,7 +17,7 @@
           otra clave: una caja cerrada o un movimiento registrado dos veces no
           se puede deshacer desde aquí.</p>
         <div class="pc-actions">
-          <button type="button" (click)="retry()" [disabled]="busy()">
+          <button matButton="filled" type="button" (click)="retry()" [disabled]="busy()">
             Reintentar con la misma clave</button>
         </div>
       </div>
@@ -26,15 +26,26 @@
     @if (!open()) {
       <form class="pc-stack" (ngSubmit)="openSession()">
         <h3>Abrir sesión</h3>
-        <label for="pc-pos-register">Código de la caja
-          <input id="pc-pos-register" name="register" type="text" required
-            maxlength="32" autocapitalize="none" autocomplete="off"
-            pattern="[a-z0-9_-]{1,32}" [(ngModel)]="register"
-            [disabled]="blocked()" aria-describedby="pc-pos-register-help">
-        </label>
-        <p id="pc-pos-register-help" class="pc-muted">Minúsculas, dígitos,
-          guion y subrayado, hasta 32 caracteres. Usa siempre el mismo código
-          para la misma caja física: el arqueo se agrupa por ese código.</p>
+        @if (registers().length) {
+          <mat-form-field appearance="outline">
+            <mat-label>Caja</mat-label>
+            <select matNativeControl id="pc-pos-register" name="register"
+              required [(ngModel)]="register" [disabled]="blocked()">
+              <option value="">Elige una caja</option>
+              @for (option of registers(); track option.register_code) {
+                <option [value]="option.register_code">{{ option.label }}
+                  ({{ option.register_code }})</option>
+              }
+            </select>
+            <mat-hint>El arqueo se agrupa por caja. Las cajas las configura
+              un administrador en Ajustes.</mat-hint>
+          </mat-form-field>
+        } @else {
+          <p class="pc-alert" role="status">No hay cajas disponibles para
+            abrir sesión. Un administrador tiene que activar el POS y
+            registrar la caja en Ajustes: el servidor rechaza una apertura
+            sobre una caja que no está configurada.</p>
+        }
         <label for="pc-pos-float">Fondo inicial en soles
           <input id="pc-pos-float" name="float" type="text" inputmode="decimal"
             [(ngModel)]="float" [disabled]="blocked()">
@@ -42,7 +53,8 @@
         <p class="pc-muted">Puede ser 0. Solo puedes tener una sesión abierta
           a la vez, y una caja no admite dos sesiones abiertas.</p>
         <div class="pc-actions">
-          <button type="submit" [disabled]="blocked()">
+          <button matButton="filled" type="submit"
+            [disabled]="blocked() || !register">
             {{ busy() ? 'Abriendo…' : 'Abrir sesión' }}</button>
         </div>
       </form>
@@ -72,7 +84,7 @@
           declara lo que hay en la caja; puede ser 0. El arqueo es ciego: el
           esperado no se muestra antes de declarar el conteo.</p>
         <div class="pc-actions">
-          <button type="submit" [disabled]="blocked()">
+          <button matButton="filled" type="submit" [disabled]="blocked()">
             {{ busy() ? 'Cerrando…' : 'Cerrar sesión' }}</button>
         </div>
       </form>

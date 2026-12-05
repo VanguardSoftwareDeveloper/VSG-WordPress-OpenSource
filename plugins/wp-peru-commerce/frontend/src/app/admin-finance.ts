@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import type { AdminBootstrap } from './dto';
 import type { AdminOrdersPage, AdminOrderSummary } from './admin-orders-contract';
@@ -48,7 +49,7 @@ function describe(error:unknown):string {
  */
 @Component({
   selector:'pc-admin-finance',standalone:true,
-  imports:[FormsModule,AdminCases,AdminReconciliation],
+  imports:[FormsModule,MatButton,AdminCases,AdminReconciliation],
   templateUrl:'./admin-finance.html'
 })
 export class AdminFinance implements OnInit {

@@ -13392,6 +13392,29 @@
           "business_name": {
             "type": "string",
             "maxLength": 200
+          },
+          "pos_registers": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "register_code": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_-]{1,32}$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                }
+              },
+              "required": [
+                "register_code",
+                "label"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -13399,7 +13422,7 @@
           "ui_capabilities"
         ],
         "additionalProperties": false,
-        "description": "Permisos UI no son autorización del backend"
+        "description": "Permisos UI no son autorización del backend. `pos_registers` solo viaja a quien tiene cash_session_operate: código y etiqueta de las cajas configuradas, nada más de los ajustes POS (D-216, que siguen siendo de A con settings_manage), sin movimientos, saldos ni datos de terceros. Va vacía con el POS desactivado, porque entonces ninguna caja es operable y R8-73 responde 423 pc_module_not_ready. No es autorización: R8-73 revalida la caja bajo la fila de ajustes bloqueada. El campo se llama register_code, como en CashSession y en el cuerpo de R8-73, porque code figura en la lista never de R8-19, R8-45 y R8-46 y la proyección lo elimina a cualquier profundidad."
       },
       "AdminOrderSummary": {
         "type": "object",
@@ -18002,7 +18025,7 @@
             "items": {
               "type": "object",
               "properties": {
-                "code": {
+                "register_code": {
                   "type": "string",
                   "pattern": "^[a-z0-9_-]{1,32}$"
                 },
@@ -18013,7 +18036,7 @@
                 }
               },
               "required": [
-                "code",
+                "register_code",
                 "label"
               ],
               "additionalProperties": false

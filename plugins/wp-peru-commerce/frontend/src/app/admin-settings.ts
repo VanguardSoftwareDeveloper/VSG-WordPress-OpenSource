@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import type { AdminBootstrap } from './dto';
 import {
@@ -38,7 +39,7 @@ function errorText(error:unknown):string{
 const same=(a:unknown,b:unknown):boolean=>JSON.stringify(a)===JSON.stringify(b);
 
 @Component({
-  selector:'pc-admin-settings',standalone:true,imports:[FormsModule],
+  selector:'pc-admin-settings',standalone:true,imports:[FormsModule,MatButton],
   templateUrl:'./admin-settings.html'
 })
 export class AdminSettingsPage implements OnInit {

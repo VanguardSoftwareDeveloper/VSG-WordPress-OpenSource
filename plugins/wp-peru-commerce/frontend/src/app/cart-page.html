@@ -31,7 +31,7 @@
                   [value]="amounts()[product.id]||1" (input)="setAmount(product.id,$any($event.target).value)">
               </label>
             }
-            <button type="button" (click)="add(product)" [disabled]="!product.can_order">
+            <button matButton="filled" type="button" (click)="add(product)" [disabled]="!product.can_order">
               {{product.kind==='service'?'Elegir horario':'Añadir al carrito'}}
             </button>
             @if(!product.can_order){<p class="pc-muted">No disponible para comprar.</p>}
@@ -39,9 +39,9 @@
         }
       </div>
       <div class="pc-actions">
-        <button class="pc-secondary" type="button" (click)="changePage(page-1)" [disabled]="page===1||busy()">Anterior</button>
+        <button matButton="outlined" class="pc-secondary" type="button" (click)="changePage(page-1)" [disabled]="page===1||busy()">Anterior</button>
         <span aria-live="polite">Página {{page}}</span>
-        <button class="pc-secondary" type="button" (click)="changePage(page+1)" [disabled]="!hasMore||busy()">Siguiente</button>
+        <button matButton="outlined" class="pc-secondary" type="button" (click)="changePage(page+1)" [disabled]="!hasMore||busy()">Siguiente</button>
       </div>
       @if(service()){
         <div class="pc-panel pc-stack" aria-label="Seleccionar cita">
@@ -49,16 +49,16 @@
           <label>Fecha de atención
             <input type="date" [(ngModel)]="serviceDate" name="slot-date">
           </label>
-          <button type="button" (click)="lookupSlots()" [disabled]="!serviceDate||busy()">Consultar franjas</button>
+          <button matButton="filled" type="button" (click)="lookupSlots()" [disabled]="!serviceDate||busy()">Consultar franjas</button>
           @if(slotError()){<p role="status">{{slotError()}}</p>}
           <div class="pc-actions">
             @for(slot of slots();track slot.starts_at_utc){
-              <button type="button" class="pc-secondary" (click)="chooseSlot(slot)">
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="chooseSlot(slot)">
                 {{slot.starts_at_utc}} – {{slot.ends_at_utc}}
               </button>
             }
           </div>
-          <button type="button" class="pc-secondary" (click)="service.set(null)">Cancelar selección</button>
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="service.set(null)">Cancelar selección</button>
         </div>
       }
     </section>
@@ -79,12 +79,12 @@
               <p>Una cita</p>
             }
             @if(line.slot){<p>Cita seleccionada: {{line.slot.starts_at_utc}}. Se verificará al pagar.</p>}
-            <button class="pc-secondary" type="button" (click)="cart.remove(line.sellable_id)">Retirar</button>
+            <button matButton="outlined" class="pc-secondary" type="button" (click)="cart.remove(line.sellable_id)">Retirar</button>
           </li>
         }
       </ul>
       <p class="pc-muted">El total definitivo se calcula en el servidor, después de verificar stock, cita y entrega.</p>
-      <button type="button" (click)="openCheckout()" [disabled]="cart.lines().length===0">
+      <button matButton="filled" type="button" (click)="openCheckout()" [disabled]="cart.lines().length===0">
         Continuar a checkout
       </button>
     </aside>

@@ -5,7 +5,7 @@
       <p class="pc-muted">Solo administrador. Un pago tardío no recupera automáticamente stock, cita ni derecho digital.</p>
     </div>
     @if(allowed()){
-      <button type="button" class="pc-secondary" (click)="load()"
+      <button matButton="outlined" type="button" class="pc-secondary" (click)="load()"
         [disabled]="loading()||busy()">Consultar expedientes</button>
     }
   </div>
@@ -22,10 +22,10 @@
         </select>
       </label>
       <div class="pc-actions">
-        <button type="button" class="pc-secondary" (click)="pageMove(-1)"
+        <button matButton="outlined" type="button" class="pc-secondary" (click)="pageMove(-1)"
           [disabled]="page()<=1||loading()||busy()||pending()!==null">Anterior</button>
         <span>Página {{page()}}</span>
-        <button type="button" class="pc-secondary" (click)="pageMove(1)"
+        <button matButton="outlined" type="button" class="pc-secondary" (click)="pageMove(1)"
           [disabled]="!hasMore()||loading()||busy()||pending()!==null">Siguiente</button>
       </div>
     </div>
@@ -51,7 +51,7 @@
             <p class="pc-alert">Sin pedido local vinculado: la resolución está bloqueada hasta recuperar legítimamente el vínculo. No crear un pedido ficticio.</p>
           }
           @if(state==='open_review'&&c.order_id){
-            <button type="button" class="pc-secondary" (click)="select(c)"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="select(c)"
               [disabled]="busy()||loading()||pending()!==null||needsRefresh()||blocked()">
               Revisar posible resolución
             </button>
@@ -109,7 +109,7 @@
             Consulté los registros originales del pedido y las pruebas externas pertinentes. Entiendo que solo el backend verifica estado y dinero de Mercado Pago.
           </label>
         </fieldset>
-        <button type="button" (click)="submit()"
+        <button matButton="filled" type="button" (click)="submit()"
           [disabled]="busy()||loading()||pending()!==null">
           Solicitar resolución verificada R8-30
         </button>
@@ -120,12 +120,12 @@
         <h4>Intento de conciliación aún no aclarado</h4>
         <p>El caso {{attempt.caseId}} mantiene su resolución, versión y clave originales; no se autoriza otra mutación simultánea.</p>
         <div class="pc-actions">
-          <button type="button" (click)="submit()" [disabled]="busy()||loading()">
+          <button matButton="filled" type="button" (click)="submit()" [disabled]="busy()||loading()">
             Reintentar el mismo intento
           </button>
-          <button type="button" class="pc-secondary" (click)="load()"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="load()"
             [disabled]="busy()||loading()">Consultar casos</button>
-          <button type="button" class="pc-secondary" (click)="abandon()"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="abandon()"
             [disabled]="busy()||loading()">Descartar después de verificar</button>
         </div>
       </section>

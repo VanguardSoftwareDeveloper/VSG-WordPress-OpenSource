@@ -17,7 +17,7 @@
                 <span>Vendible {{slot.sellable_id}}</span></div>
               <p>{{slot.filename||'Archivo privado'}}</p>
               <p class="pc-muted">Archivo {{slot.active_file_id}} · versión de asignación {{slot.assignment_row_version}}</p>
-              <button type="button" class="pc-secondary" (click)="download(slot)"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="download(slot)"
                 [disabled]="busy()||hasPending">
                 Descargar para revisión administrativa
               </button>
@@ -48,7 +48,7 @@
         </label>
       </fieldset>
       <div class="pc-actions">
-        <button type="button" (click)="send('initial')"
+        <button matButton="filled" type="button" (click)="send('initial')"
           [disabled]="busy()||(hasPending&&pendingMode!=='initial')">
           {{hasPending&&pendingMode==='initial'?'Reintentar la misma carga':'Crear asignación privada'}}
         </button>
@@ -76,7 +76,7 @@
           </label>
         </fieldset>
         <div class="pc-actions">
-          <button type="button" (click)="send('replace')"
+          <button matButton="filled" type="button" (click)="send('replace')"
             [disabled]="busy()||(hasPending&&pendingMode!=='replace')">
             {{hasPending&&pendingMode==='replace'?'Reintentar el mismo reemplazo':'Reemplazar archivo para nuevas ventas'}}
           </button>
@@ -84,10 +84,10 @@
       }
       @if(hasPending){
         <div class="pc-actions">
-          <button type="button" class="pc-secondary" (click)="changed.emit()" [disabled]="busy()">
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="changed.emit()" [disabled]="busy()">
             Consultar versiones de asignación
           </button>
-          <button type="button" class="pc-secondary" (click)="abandon()" [disabled]="busy()">
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="abandon()" [disabled]="busy()">
             Descartar intento tras verificar
           </button>
         </div>

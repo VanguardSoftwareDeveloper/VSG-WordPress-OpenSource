@@ -20,14 +20,14 @@
           registrada. No la escribas otra vez: reintenta con la misma clave o
           actualiza la lista.</p>
         <div class="pc-actions">
-          <button type="button" (click)="retry()" [disabled]="busy()">
+          <button matButton="filled" type="button" (click)="retry()" [disabled]="busy()">
             Reintentar con la misma clave</button>
         </div>
       </div>
     }
 
     <div class="pc-actions">
-      <button type="button" class="pc-secondary" (click)="load(1)"
+      <button matButton="outlined" type="button" class="pc-secondary" (click)="load(1)"
         [disabled]="blocked()">
         {{ loading() ? 'Actualizando…' : 'Actualizar pendientes' }}</button>
     </div>
@@ -51,7 +51,7 @@
               <dd>{{ money(item.payable_cents) }}</dd>
             </dl>
             <div class="pc-actions">
-              <button type="button" (click)="select(item)"
+              <button matButton="filled" type="button" (click)="select(item)"
                 [disabled]="blocked()
                   || (item.pending_kind !== 'sale' && !canCreditNote())">
                 Registrar referencia</button>
@@ -64,9 +64,9 @@
         }
       </ul>
       <div class="pc-actions">
-        <button type="button" class="pc-secondary" (click)="load(page() - 1)"
+        <button matButton="outlined" type="button" class="pc-secondary" (click)="load(page() - 1)"
           [disabled]="page() <= 1 || blocked()">Página anterior</button>
-        <button type="button" class="pc-secondary" (click)="load(page() + 1)"
+        <button matButton="outlined" type="button" class="pc-secondary" (click)="load(page() + 1)"
           [disabled]="!hasMore() || blocked()">Página siguiente</button>
       </div>
     }
@@ -171,9 +171,9 @@
         }
 
         <div class="pc-actions">
-          <button type="submit" [disabled]="blocked() || !version()">
+          <button matButton="filled" type="submit" [disabled]="blocked() || !version()">
             {{ busy() ? 'Registrando…' : 'Registrar referencia' }}</button>
-          <button type="button" class="pc-secondary" (click)="cancel()"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="cancel()"
             [disabled]="busy()">Cancelar</button>
         </div>
       </form>

@@ -11,16 +11,16 @@
         <h4>Intento aún no aclarado</h4>
         <p>{{attempt.context}}. Se conserva la misma clave y el contenido del primer envío.</p>
         <div class="pc-actions">
-          <button type="button" (click)="execute(attempt.action)" [disabled]="busy()||detailBusy()">
+          <button matButton="filled" type="button" (click)="execute(attempt.action)" [disabled]="busy()||detailBusy()">
             Reintentar exactamente el mismo intento
           </button>
           @if(attempt.caseId){
-            <button type="button" class="pc-secondary"
+            <button matButton="outlined" type="button" class="pc-secondary"
               (click)="loadCase(attempt.caseId)" [disabled]="busy()||detailBusy()">
               Consultar versión actual del caso
             </button>
           }
-          <button type="button" class="pc-secondary" (click)="abandon()"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="abandon()"
             [disabled]="busy()||detailBusy()">Descartar tras verificar estado</button>
         </div>
       </section>
@@ -48,7 +48,7 @@
                 Versión {{item.row_version}} · abierto {{item.opened_at}}.
                 @if(item.order_line_id){ Línea {{item.order_line_id}}. }
               </p>
-              <button type="button" class="pc-secondary" (click)="selectCase(item)"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="selectCase(item)"
                 [disabled]="busy()||detailBusy()||pending()!==null||needsRefresh()||blocked()">
                 Leer solicitud original y eventos
               </button>
@@ -102,7 +102,7 @@
         <label>Nota de auditoría segura (sin teléfonos, DNI, números, @ ni dato privado literal)
           <textarea [(ngModel)]="manualNote" maxlength="400"></textarea>
         </label>
-        <button type="button" (click)="execute('manual-open')"
+        <button matButton="filled" type="button" (click)="execute('manual-open')"
           [disabled]="busy()||detailBusy()||pending()!==null||needsRefresh()||blocked()">
           Abrir expediente para revisión, sin ejecutar ajuste
         </button>
@@ -117,7 +117,7 @@
             <h4 id="pc-case-detail-title">Detalle del expediente {{record.case_id}}</h4>
             <p class="pc-muted">Tipo {{record.case_type}} · fase {{record.case_phase}} · versión {{record.row_version}}</p>
           </div>
-          <button type="button" class="pc-secondary" (click)="loadCase()"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="loadCase()"
             [disabled]="busy()||detailBusy()">Releer caso actual</button>
         </div>
         @if(record.original_request;as original){
@@ -156,11 +156,11 @@
             }
           </ul>
           <div class="pc-actions">
-            <button type="button" class="pc-secondary" (click)="casePageMove(-1)"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="casePageMove(-1)"
               [disabled]="casePage()<=1||busy()||detailBusy()||pending()!==null">
               Eventos anteriores
             </button>
-            <button type="button" class="pc-secondary" (click)="casePageMove(1)"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="casePageMove(1)"
               [disabled]="!record.events_has_more||busy()||detailBusy()||pending()!==null">
               Eventos siguientes
             </button>
@@ -181,7 +181,7 @@
                   <textarea [(ngModel)]="adjustReason" maxlength="1000"></textarea>
                 </label>
               </fieldset>
-              <button type="button" (click)="execute('manual-adjust')"
+              <button matButton="filled" type="button" (click)="execute('manual-adjust')"
                 [disabled]="busy()||detailBusy()||pending()!==null||needsRefresh()||blocked()">
                 Aplicar ajuste parcial atómico conforme solicitud original
               </button>
@@ -194,7 +194,7 @@
                 <textarea [(ngModel)]="closeReason" maxlength="1000"></textarea>
               </label>
               <p>Rechazar cierra la solicitud sin ajuste. Retiro por comprador exige nueva verificación de identidad, distinta de la apertura.</p>
-              <button type="button" class="pc-secondary" (click)="execute('manual-reject')"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="execute('manual-reject')"
                 [disabled]="busy()||detailBusy()||pending()!==null||needsRefresh()||blocked()">
                 Rechazar solicitud y conservar historial
               </button>
@@ -222,7 +222,7 @@
                 <textarea [(ngModel)]="withdrawalNote" maxlength="400"></textarea>
               </label>
             </fieldset>
-            <button type="button" class="pc-secondary" (click)="execute('manual-withdrawn')"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="execute('manual-withdrawn')"
               [disabled]="busy()||detailBusy()||pending()!==null||needsRefresh()||blocked()">
               Registrar retiro verificado del comprador
             </button>
@@ -254,7 +254,7 @@
                   maxlength="1000" required></textarea>
               </label>
               <p class="pc-muted">La acción usa POST de WordPress con sesión y nonce específicos de A. Al volver al panel, recarga el pedido para conocer el nuevo caso; no repitas con una clave distinta si el resultado quedó incierto.</p>
-              <button type="submit" class="pc-secondary"
+              <button matButton="outlined" type="submit" class="pc-secondary"
                 [disabled]="busy()||detailBusy()||pending()!==null||needsRefresh()||blocked()
                   ||!typedCaseRightId||!typedCaseReason.trim()">
                 Abrir expediente digital tipado sin decidir ni revocar
@@ -285,7 +285,7 @@
                 <textarea [(ngModel)]="digitalReason" maxlength="1000"></textarea>
               </label>
             </fieldset>
-            <button type="button" (click)="execute('digital-decide')"
+            <button matButton="filled" type="button" (click)="execute('digital-decide')"
               [disabled]="busy()||detailBusy()||pending()!==null||needsRefresh()||blocked()">
               Registrar decisión digital sin modificar derechos ni cobrar
             </button>
@@ -315,7 +315,7 @@
                   <textarea [(ngModel)]="digitalRevokeReason" maxlength="1000"></textarea>
                 </label>
               </fieldset>
-              <button type="button" class="pc-secondary" (click)="execute('digital-revoke')"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="execute('digital-revoke')"
                 [disabled]="busy()||detailBusy()||pending()!==null||needsRefresh()||blocked()
                   ||!selectedDigitalRight">
                 Revocar únicamente el derecho verificado y sus tokens
@@ -346,7 +346,7 @@
                 <textarea [(ngModel)]="logisticsReason" maxlength="1000"></textarea>
               </label>
             </fieldset>
-            <button type="button" class="pc-secondary" (click)="execute('logistics-propose')"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="execute('logistics-propose')"
               [disabled]="busy()||detailBusy()||pending()!==null||needsRefresh()||blocked()">
               Registrar propuesta sin efectos comerciales
             </button>
@@ -368,7 +368,7 @@
                   <textarea [(ngModel)]="logisticsResolveReason" maxlength="1000"></textarea>
                 </label>
               </fieldset>
-              <button type="button" class="pc-secondary" (click)="execute('logistics-resolve')"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="execute('logistics-resolve')"
                 [disabled]="busy()||detailBusy()||pending()!==null||needsRefresh()
                   ||record.events_has_more||!latestProposal()
                   ||!['delivery_verified','non_delivery_verified'].includes(latestProposal()?.decision_code??'')">

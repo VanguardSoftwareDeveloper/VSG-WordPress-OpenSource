@@ -299,7 +299,7 @@ final class Settings_Store
      * cajas; nunca se completan en defaults() para no reescribir la opción.
      *
      * @param array<string,mixed> $s
-     * @return array{enabled:bool,registers:list<array{code:string,label:string}>}
+     * @return array{enabled:bool,registers:list<array{register_code:string,label:string}>}
      */
     public static function posState(array $s): array
     {
@@ -315,7 +315,7 @@ final class Settings_Store
     {
         $pos = self::posState($s);
         return true === $pos['enabled']
-            && \in_array($code, \array_column($pos['registers'], 'code'), true);
+            && \in_array($code, \array_column($pos['registers'], 'register_code'), true);
     }
 
     /** Etiqueta visible de caja: UTF-8, 1 a 80 caracteres, sin controles ni solo espacios. */
@@ -340,13 +340,13 @@ final class Settings_Store
         $codes = [];
         foreach ($pos['registers'] as $register) {
             if (!\is_array($register) || 2 !== \count($register)
-                || !\is_string($register['code'] ?? null)
-                || 1 !== \preg_match('/\A[a-z0-9_-]{1,32}\z/D', $register['code'])
+                || !\is_string($register['register_code'] ?? null)
+                || 1 !== \preg_match('/\A[a-z0-9_-]{1,32}\z/D', $register['register_code'])
                 || !self::posLabelValid($register['label'] ?? null)
-                || isset($codes[$register['code']])) {
+                || isset($codes[$register['register_code']])) {
                 throw new Transaction_Failure('pc_settings_record_invalid');
             }
-            $codes[$register['code']] = true;
+            $codes[$register['register_code']] = true;
         }
     }
 

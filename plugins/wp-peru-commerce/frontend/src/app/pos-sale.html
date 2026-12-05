@@ -17,7 +17,7 @@
         <p><strong>Resultado incierto.</strong> La venta puede estar registrada.
           No edites el carrito ni cobres otra vez: eso crearía una segunda venta.</p>
         <div class="pc-actions">
-          <button type="button" (click)="retryUncertain()" [disabled]="busy()">
+          <button matButton="filled" type="button" (click)="retryUncertain()" [disabled]="busy()">
             Reintentar con la misma clave</button>
         </div>
       </div>
@@ -39,7 +39,7 @@
           <p id="pc-pos-search-help" class="pc-muted">El lector de códigos
             funciona como teclado: al terminar la búsqueda el foco vuelve aquí.</p>
           <div class="pc-actions">
-            <button type="submit" [disabled]="searching()">
+            <button matButton="filled" type="submit" [disabled]="searching()">
               {{ searching() ? 'Buscando…' : 'Buscar' }}</button>
           </div>
         </form>
@@ -56,7 +56,7 @@
                 @if (item.sku) { <p class="pc-muted">SKU {{ item.sku }}</p> }
                 <p [class.pc-muted]="item.track_stock">{{ availability(item) }}</p>
                 <div class="pc-actions">
-                  <button type="button" (click)="add(item)"
+                  <button matButton="filled" type="button" (click)="add(item)"
                     [disabled]="ceiling(item) < 1 || busy()">
                     {{ ceiling(item) < 1 ? 'Agotado' : 'Agregar' }}</button>
                 </div>
@@ -64,9 +64,9 @@
             }
           </ul>
           <div class="pc-actions">
-            <button type="button" class="pc-secondary" (click)="turnPage(-1)"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="turnPage(-1)"
               [disabled]="page() <= 1 || searching()">Página anterior</button>
-            <button type="button" class="pc-secondary" (click)="turnPage(1)"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="turnPage(1)"
               [disabled]="!hasMore() || searching()">Página siguiente</button>
           </div>
         }
@@ -95,7 +95,7 @@
                 </label>
                 <p class="pc-muted">{{ availability(line.item) }}</p>
                 <div class="pc-actions">
-                  <button type="button" class="pc-secondary"
+                  <button matButton="outlined" type="button" class="pc-secondary"
                     (click)="remove(line.item.sellable_id)" [disabled]="busy()">
                     Quitar</button>
                 </div>
@@ -131,9 +131,9 @@
           </label>
 
           <div class="pc-actions">
-            <button type="button" (click)="charge()" [disabled]="!ready()">
+            <button matButton="filled" type="button" (click)="charge()" [disabled]="!ready()">
               {{ charging() ? 'Cobrando…' : 'Cobrar (F9)' }}</button>
-            <button type="button" class="pc-secondary" (click)="clearCart()"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="clearCart()"
               [disabled]="busy()">Vaciar carrito (F8)</button>
           </div>
         }
@@ -159,7 +159,7 @@
         </label>
         <p class="pc-muted">Un fallo de impresión no repite la venta: la
           constancia se vuelve a leer del pedido con R8-82.</p>
-        <button type="submit" class="pc-secondary" [disabled]="busy()">
+        <button matButton="outlined" type="submit" class="pc-secondary" [disabled]="busy()">
           Buscar constancia</button>
       </form>
     }
@@ -201,7 +201,7 @@
     </dl>
     <p class="pc-receipt-reminder">{{ receipt()!.reminder }}</p>
     <div class="pc-actions pc-no-print">
-      <button type="button" (click)="print()" [disabled]="printing()">
+      <button matButton="filled" type="button" (click)="print()" [disabled]="printing()">
         Imprimir constancia</button>
     </div>
   </section>

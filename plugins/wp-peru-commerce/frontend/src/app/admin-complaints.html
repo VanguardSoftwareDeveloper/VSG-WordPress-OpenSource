@@ -4,7 +4,7 @@
       <h3 id="pc-admin-complaints-title">Libro de Reclamaciones — expedientes privados</h3>
       <p class="pc-muted">Solo A con permisos del Libro. El formulario público WordPress funciona sin compra, usuario o registro. Un folio no permite buscar expedientes públicamente.</p>
     </div>
-    <button type="button" class="pc-secondary" (click)="load()"
+    <button matButton="outlined" type="button" class="pc-secondary" (click)="load()"
       [disabled]="listing()||busy()">Consultar lista</button>
   </div>
   @if(!allowed()){
@@ -27,7 +27,7 @@
           }@else{
             <p>Sin fecha de respuesta acreditada en el resumen.</p>
           }
-          <button type="button" class="pc-secondary" (click)="select(item)"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="select(item)"
             [disabled]="listing()||detailBusy()||busy()||blocked()||pending()!==null">
             Leer expediente protegido R8-65
           </button>
@@ -35,10 +35,10 @@
       }
     </ul>
     <div class="pc-actions">
-      <button type="button" class="pc-secondary" (click)="pageMove(-1)"
+      <button matButton="outlined" type="button" class="pc-secondary" (click)="pageMove(-1)"
         [disabled]="page()<=1||listing()||busy()||pending()!==null">Anterior</button>
       <span>Página {{page()}}</span>
-      <button type="button" class="pc-secondary" (click)="pageMove(1)"
+      <button matButton="outlined" type="button" class="pc-secondary" (click)="pageMove(1)"
         [disabled]="!more()||listing()||busy()||pending()!==null">Siguiente</button>
     </div>
 
@@ -47,12 +47,12 @@
         <h4 id="pc-complaint-pending">Respuesta con resultado pendiente</h4>
         <p>Expediente {{attempt.id}}, versión {{attempt.body.expected_version}}. Se retiene cuerpo e idempotencia sin generar una respuesta diferente por un 409/error de red.</p>
         <div class="pc-actions">
-          <button type="button" (click)="respond()" [disabled]="busy()||detailBusy()||blocked()">
+          <button matButton="filled" type="button" (click)="respond()" [disabled]="busy()||detailBusy()||blocked()">
             Reintentar el mismo intento
           </button>
-          <button type="button" class="pc-secondary" (click)="loadDetail(attempt.id)"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="loadDetail(attempt.id)"
             [disabled]="busy()||detailBusy()">Consultar respuesta vigente</button>
-          <button type="button" class="pc-secondary" (click)="abandon()"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="abandon()"
             [disabled]="busy()||detailBusy()">Descartar solo tras comprobar</button>
         </div>
       </section>
@@ -66,7 +66,7 @@
             <h4 id="pc-complaint-detail-heading">{{item.kind==='reclamo'?'Reclamo':'Queja'}} {{item.receipt_number}}</h4>
             <p class="pc-muted">ID {{item.id}} · versión {{item.row_version}} · presentado {{date(item.submitted_at)}}.</p>
           </div>
-          <button type="button" class="pc-secondary" (click)="close()"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="close()"
             [disabled]="busy()||detailBusy()||pending()!==null">Cerrar detalle</button>
         </div>
         @if(item.due_at){
@@ -116,7 +116,7 @@
               @for(ref of item.attachments||[];track ref){
                 <li class="pc-card pc-row">
                   <span>Referencia {{ref}}</span>
-                  <button type="button" class="pc-secondary"
+                  <button matButton="outlined" type="button" class="pc-secondary"
                     (click)="downloadEvidence(ref)" [disabled]="downloadBusy()||busy()||blocked()">
                     Descargar por R8-67 (auditoría)
                   </button>
@@ -133,7 +133,7 @@
             @if(item.response_channel){<p>Canal: {{item.response_channel}}.</p>}
             @if(item.delivery_confirmed_at){<p>Entrega comprobada en: {{date(item.delivery_confirmed_at)}}.</p>}
             @if(item.response_evidence_ref;as ref){
-              <button type="button" class="pc-secondary" (click)="downloadEvidence(ref,'legal_response_evidence')"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="downloadEvidence(ref,'legal_response_evidence')"
                 [disabled]="downloadBusy()||busy()||blocked()">
                 Descargar evidencia de entrega protegida
               </button>
@@ -163,7 +163,7 @@
               Revisé el contenido del expediente, el plazo legal y el canal real; entiendo que un borrador o un email enviado no demuestra recepción.
             </label>
           </fieldset>
-          <button type="button" (click)="respond()"
+          <button matButton="filled" type="button" (click)="respond()"
             [disabled]="busy()||detailBusy()||pending()!==null||blocked()">
             Registrar respuesta con versión {{item.row_version}}
           </button>

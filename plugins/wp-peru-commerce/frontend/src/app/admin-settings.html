@@ -1,7 +1,7 @@
 <section class="pc-panel pc-stack" aria-labelledby="settings-heading">
   <div class="pc-row">
     <h3 id="settings-heading">Configuración del comercio</h3>
-    <button type="button" class="pc-secondary" (click)="load()" [disabled]="loading()||busy()">Consultar R8-45</button>
+    <button matButton="outlined" type="button" class="pc-secondary" (click)="load()" [disabled]="loading()||busy()">Consultar R8-45</button>
   </div>
   <p class="pc-muted">Solo A. Cada PATCH conserva campos omitidos y valida expected_version; guardar una opción no verifica funcionamiento en producción.</p>
   @if(!canSettings()){
@@ -16,9 +16,9 @@
         <h4>Intento pendiente: {{attempt.action}}</h4>
         <p>Conserva el mismo cuerpo, versión y clave. Un secreto pendiente permanece únicamente en memoria hasta verificar o descartar.</p>
         <div class="pc-actions">
-          <button type="button" (click)="save(attempt.action)" [disabled]="busy()||blocked()">Reintentar mismo intento</button>
-          <button type="button" class="pc-secondary" (click)="load()" [disabled]="busy()">Consultar versión</button>
-          <button type="button" class="pc-secondary" (click)="abandon()" [disabled]="busy()">Descartar tras verificar</button>
+          <button matButton="filled" type="button" (click)="save(attempt.action)" [disabled]="busy()||blocked()">Reintentar mismo intento</button>
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="load()" [disabled]="busy()">Consultar versión</button>
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="abandon()" [disabled]="busy()">Descartar tras verificar</button>
         </div>
       </section>
     }
@@ -49,7 +49,7 @@
           <label>Enlace complementario de privacidad HTTPS <input type="url" [(ngModel)]="privacyUrl" maxlength="600"></label>
           <p>Un Libro externo exige comprobación legal real. Los campos opcionales omitidos conservan su valor; no se reescriben expedientes históricos.</p>
         </fieldset>
-        <button type="button" (click)="save('business')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Guardar identidad</button>
+        <button matButton="filled" type="button" (click)="save('business')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Guardar identidad</button>
       </details>
       <details class="pc-panel pc-stack">
         <summary>Régimen fiscal declarado</summary>
@@ -67,7 +67,7 @@
             </label>
           }
         </fieldset>
-        <button type="button" (click)="save('fiscal')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Guardar declaración fiscal</button>
+        <button matButton="filled" type="button" (click)="save('fiscal')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Guardar declaración fiscal</button>
       </details>
       <details class="pc-panel pc-stack">
         <summary>Condiciones y privacidad versionadas</summary>
@@ -76,7 +76,7 @@
           <label>Condiciones comerciales <textarea [(ngModel)]="policyNotice" maxlength="30000" rows="6"></textarea></label>
           <label>Aviso de privacidad <textarea [(ngModel)]="privacyNotice" maxlength="30000" rows="6"></textarea></label>
         </fieldset>
-        <button type="button" (click)="save('policies')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Versionar textos nuevos</button>
+        <button matButton="filled" type="button" (click)="save('policies')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Versionar textos nuevos</button>
       </details>
       <details class="pc-panel pc-stack">
         <summary>Pagos, delivery, cuota y avisos rutinarios</summary>
@@ -93,7 +93,7 @@
           </label>
           <p>No altera Libro, ARCO, pagos, incidencias, citas, digitales, historial ni correos ya en cola; reactivar no recrea avisos omitidos.</p>
         </fieldset>
-        <button type="button" (click)="save('options')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Guardar opciones cambiadas</button>
+        <button matButton="filled" type="button" (click)="save('options')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Guardar opciones cambiadas</button>
       </details>
       <details class="pc-panel pc-stack">
         <summary>Remitente transaccional</summary>
@@ -107,8 +107,8 @@
           <p>Omitir conserva valores antiguos. Restaurar remitente elimina todo el subobjeto opcional.</p>
         </fieldset>
         <div class="pc-actions">
-          <button type="button" (click)="save('mail')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Guardar remitente</button>
-          <button type="button" class="pc-secondary" (click)="save('mail-reset')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Restaurar predeterminado</button>
+          <button matButton="filled" type="button" (click)="save('mail')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Guardar remitente</button>
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="save('mail-reset')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Restaurar predeterminado</button>
         </div>
       </details>
       <details class="pc-panel pc-stack">
@@ -129,7 +129,7 @@
           }
           <p>Este PATCH reemplaza map_tiles entero. Apagarlo no impide delivery ni la elección manual del distrito. No carga teselas.</p>
         </fieldset>
-        <button type="button" (click)="save('map')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Guardar mapa completo</button>
+        <button matButton="filled" type="button" (click)="save('map')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Guardar mapa completo</button>
       </details>
       <details class="pc-panel pc-stack">
         <summary>Credenciales Mercado Pago, solo escritura (R8-47)</summary>
@@ -154,7 +154,7 @@
               Comprobé canal legítimo, entorno y custodia de los secretos.
             </label>
           </fieldset>
-          <button type="button" (click)="save('credentials')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Rotar credencial cifrada</button>
+          <button matButton="filled" type="button" (click)="save('credentials')" [disabled]="busy()||blocked()||pending()!==null||freshRequired()">Rotar credencial cifrada</button>
         }@else{
           <p>Se requieren settings_manage e integrations_manage para leer la versión R8-45 y rotar sin inventarla.</p>
         }

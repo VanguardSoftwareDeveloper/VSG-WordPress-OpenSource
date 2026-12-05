@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import type { AdminBootstrap } from './dto';
 import { AdminCatalog } from './admin-catalog';
@@ -10,7 +11,7 @@ import { AdminOperations } from './admin-operations';
 import { PosPage } from './pos-page';
 
 @Component({
-  selector:'pc-admin',standalone:true,imports:[AdminCatalog,AdminAgenda,AdminOrders,AdminFinance,AdminLegal,AdminOperations,PosPage],templateUrl:'./admin-page.html'
+  selector:'pc-admin',standalone:true,imports:[MatButton,AdminCatalog,AdminAgenda,AdminOrders,AdminFinance,AdminLegal,AdminOperations,PosPage],templateUrl:'./admin-page.html'
 })
 export class AdminPage implements OnInit {
   readonly api=inject(PcApi);

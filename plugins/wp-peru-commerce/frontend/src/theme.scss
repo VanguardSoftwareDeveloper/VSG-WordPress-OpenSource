@@ -1,0 +1,55 @@
+// Tema de Angular Material confinado al root del plugin.
+//
+// `mat.theme` emite las variables `--mat-sys-*` en el selector donde se
+// incluye. Aquí se incluye en `.pc-app-root`, el único contenedor del
+// plugin: ni las variables, ni la tipografía, ni `color-scheme` alcanzan al
+// `html` de WordPress, que comparte la página con el resto del panel y con
+// otros plugins. Ningún componente con capa superpuesta (select de
+// Material, diálogo, menú, tooltip, snackbar) se usa en el producto: el
+// CDK los monta en `body`, fuera de este root, donde no habría tema ni
+// aislamiento. La caja se elige con un `<select matNativeControl>`, que el
+// navegador despliega sin capa.
+//
+// `theme-type: light` emite solo los tokens claros, sin `light-dark()`: el
+// panel es claro aunque el sistema o el tema de WordPress pidan oscuro, y
+// la hoja resultante es más pequeña. `color-scheme: light` mantiene además
+// los controles nativos en claro dentro del root.
+//
+// La familia tipográfica es `system-ui`, la fuente de interfaz del
+// sistema, que es también la primera opción del panel. No se referencia
+// Roboto remoto: el empaquetador rechaza una dependencia CSS externa
+// (scripts/prepare-assets.mjs) y el panel no pide fuentes a terceros.
+// Los controles que no son de Material siguen con `font: inherit`, así
+// que la tipografía del panel no cambia.
+//
+// Los colores del producto siguen viviendo en styles.css (`--pc-accent`,
+// `--pc-accent-text`). Aquí solo se redirigen los tokens del sistema a esas
+// variables, así que un botón Material lleva el verde del producto sin
+// duplicar la paleta: la paleta `green` solo rellena los tokens derivados
+// que el producto no define.
+
+@use '@angular/material' as mat;
+
+.pc-app-root {
+  color-scheme: light;
+
+  @include mat.theme((
+    color: (
+      primary: mat.$green-palette,
+      tertiary: mat.$azure-palette,
+      theme-type: light,
+    ),
+    typography: (
+      plain-family: system-ui,
+      brand-family: system-ui,
+      bold-weight: 700,
+      medium-weight: 600,
+      regular-weight: 400,
+    ),
+    density: 0,
+  ), $overrides: (
+    primary: var(--pc-accent),
+    on-primary: var(--pc-accent-text),
+    error: #b94d44,
+  ));
+}

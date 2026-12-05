@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import type { AdminBootstrap } from './dto';
 import { centsAsSoles, validSqlId } from './admin-finance-contract';
@@ -38,7 +39,7 @@ const STATES: {value: '' | CashSessionStatus; label: string}[] = [
 @Component({
   selector: 'pc-pos-review',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, MatButton],
   templateUrl: './pos-review.html',
 })
 export class PosReview {

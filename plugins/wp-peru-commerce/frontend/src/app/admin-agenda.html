@@ -18,7 +18,7 @@
           <input type="date" [ngModel]="date" (ngModelChange)="selectDate($event)"
             [disabled]="busy()||loading()||pending()!==null">
         </label>
-        <button type="button" class="pc-secondary" (click)="refresh()"
+        <button matButton="outlined" type="button" class="pc-secondary" (click)="refresh()"
           [disabled]="loading()||busy()">Consultar agenda y versiones</button>
       </div>
       <p class="pc-muted">La fecha de la agenda corresponde al calendario local del comercio. Los instantes para modificar citas y cierres se ingresan en <strong>UTC</strong>, de forma explícita, para evitar interpretaciones ambiguas por zona horaria.</p>
@@ -34,12 +34,12 @@
         <p class="pc-muted">{{attempt.context}}</p>
         <p>El navegador conserva los datos, el identificador de recurso y la misma clave de idempotencia. Un conflicto 409 no autoriza sobrescribir la revisión vigente ni duplicar una cita.</p>
         <div class="pc-actions">
-          <button type="button" (click)="execute(attempt.kind)" [disabled]="busy()||loading()">
+          <button matButton="filled" type="button" (click)="execute(attempt.kind)" [disabled]="busy()||loading()">
             Reintentar exactamente el mismo intento
           </button>
-          <button type="button" class="pc-secondary" (click)="refresh()"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="refresh()"
             [disabled]="busy()||loading()">Consultar estado sin descartar</button>
-          <button type="button" class="pc-secondary" (click)="abandon()"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="abandon()"
             [disabled]="busy()||loading()">Descartar tras comprobar el resultado</button>
         </div>
       </section>
@@ -66,7 +66,7 @@
                 <p class="pc-muted">Cita {{appointment.appointment_id}} · versión {{appointment.row_version}}</p>
                 @if(appointment.contact_for_task){<p>Contacto operativo: {{appointment.contact_for_task}}</p>}
                 @if(appointment.state==='CONFIRMADA'){
-                  <button type="button" class="pc-secondary"
+                  <button matButton="outlined" type="button" class="pc-secondary"
                     (click)="selectAppointment(appointment)"
                     [disabled]="busy()||loading()||pending()!==null">
                     Seleccionar para reprogramar{{adminOutcome()?' o registrar resultado':''}}
@@ -94,7 +94,7 @@
                   @if(closure.reason_code){ Motivo: {{closure.reason_code}} }
                 </p>
                 @if(closure.active){
-                  <button type="button" class="pc-secondary"
+                  <button matButton="outlined" type="button" class="pc-secondary"
                     (click)="selectClosure(closure)"
                     [disabled]="busy()||loading()||pending()!==null">
                     Administrar este cierre
@@ -103,7 +103,7 @@
               </li>
             }
           </ul>
-          <button type="button" class="pc-secondary" (click)="createClosure()"
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="createClosure()"
             [disabled]="busy()||loading()||pending()!==null">
             Preparar cierre nuevo
           </button>
@@ -117,7 +117,7 @@
               <h3 id="pc-appointment-action-title">Gestión de cita {{chosen.appointment_id}}</h3>
               <p class="pc-muted">Estado {{chosen.state}}, versión {{chosen.row_version}}.</p>
             </div>
-            <button type="button" class="pc-secondary"
+            <button matButton="outlined" type="button" class="pc-secondary"
               (click)="selectedAppointment.set(null)"
               [disabled]="busy()||pending()!==null">Cerrar detalle</button>
           </div>
@@ -143,7 +143,7 @@
                 <textarea [(ngModel)]="rescheduleReason" maxlength="1000"></textarea>
               </label>
             </fieldset>
-            <button type="button" (click)="execute('reschedule')"
+            <button matButton="filled" type="button" (click)="execute('reschedule')"
               [disabled]="busy()||loading()||pending()!==null">
               Solicitar reprogramación con versión {{chosen.row_version}}
             </button>
@@ -165,7 +165,7 @@
                     maxlength="500" autocomplete="off">
                 </label>
               </fieldset>
-              <button type="button" class="pc-secondary" (click)="execute('outcome')"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="execute('outcome')"
                 [disabled]="busy()||loading()||pending()!==null">
                 Registrar resultado con evidencia
               </button>
@@ -184,9 +184,9 @@
         @if(selectedClosure();as chosen){
           <p>Seleccionado: cierre {{chosen.closure_id}}, versión {{chosen.row_version}}, estado {{chosen.active?'activo':'retirado'}}.</p>
           <div class="pc-actions">
-            <button type="button" class="pc-secondary" (click)="chooseClosureAction('update')"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="chooseClosureAction('update')"
               [disabled]="busy()||pending()!==null">Actualizar intervalo</button>
-            <button type="button" class="pc-secondary" (click)="chooseClosureAction('retire')"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="chooseClosureAction('retire')"
               [disabled]="busy()||pending()!==null">Retirar cierre</button>
           </div>
         }@else{
@@ -211,7 +211,7 @@
             <textarea [(ngModel)]="closureReason" maxlength="1000"></textarea>
           </label>
         </fieldset>
-        <button type="button" (click)="executeClosure()"
+        <button matButton="filled" type="button" (click)="executeClosure()"
           [disabled]="busy()||loading()||pending()!==null">
           {{closureAction==='create'?'Registrar cierre':closureAction==='update'?'Guardar cambio de cierre':'Retirar cierre con CAS'}}
         </button>
@@ -237,7 +237,7 @@
           <p class="pc-muted">{{scheduleRules.length}} de 28 ventanas. Un día sin ventanas habilitadas permanece cerrado.</p>
           <div class="pc-grid">
             @for(day of [1,2,3,4,5,6,7];track day){
-              <button type="button" class="pc-secondary" (click)="addWindow(day)"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="addWindow(day)"
                 [disabled]="scheduleRules.length>=28||busy()||pending()!==null">
                 Añadir ventana: {{weekdays[day]}}
               </button>
@@ -248,7 +248,7 @@
               <li class="pc-card pc-stack">
                 <div class="pc-row">
                   <strong>{{weekdays[rule.weekday]}} · ventana {{rule.window_index}}</strong>
-                  <button type="button" class="pc-secondary"
+                  <button matButton="outlined" type="button" class="pc-secondary"
                     (click)="removeWindow(rule.weekday,rule.window_index)"
                     [disabled]="scheduleRules.length<=1||busy()||pending()!==null">
                     Quitar de nueva revisión
@@ -283,7 +283,7 @@
             <textarea [(ngModel)]="scheduleReason" maxlength="1000"></textarea>
           </label>
         </fieldset>
-        <button type="button" (click)="execute('schedule')"
+        <button matButton="filled" type="button" (click)="execute('schedule')"
           [disabled]="busy()||loading()||pending()!==null">
           Guardar nueva revisión con versión {{agenda.weekly_schedule.row_version}}
         </button>
@@ -296,7 +296,7 @@
           <input type="text" [(ngModel)]="serviceId" (ngModelChange)="availability.set(null)" inputmode="numeric"
             maxlength="20" autocomplete="off" placeholder="Ej. 1">
         </label>
-        <button type="button" class="pc-secondary" (click)="loadAvailability()"
+        <button matButton="outlined" type="button" class="pc-secondary" (click)="loadAvailability()"
           [disabled]="availabilityBusy()||loading()">Consultar disponibilidad para {{agenda.date}}</button>
         @if(availabilityBusy()){<p role="status">Consultando franjas sin reservar…</p>}
         @if(availabilityError()){<p role="alert" class="pc-alert">{{availabilityError()}}</p>}

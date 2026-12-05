@@ -4,7 +4,7 @@
       <h3 id="pc-notifications-heading">Bandeja de avisos y tareas</h3>
       <p class="pc-muted">A/O según permisos. Las filas informan intenciones mínimas, no direcciones, contenido de correo ni expedientes jurídicos completos.</p>
     </div>
-    <button type="button" class="pc-secondary" (click)="load()" [disabled]="loading()||busy()">Consultar R8-39</button>
+    <button matButton="outlined" type="button" class="pc-secondary" (click)="load()" [disabled]="loading()||busy()">Consultar R8-39</button>
   </div>
   @if(!allowed()){
     <p>No tienes autorización efectiva para operar la bandeja.</p>
@@ -35,7 +35,7 @@
             <p class="pc-muted">Recurso autorizado: {{item.resource_type}} {{item.resource_id}}. No se genera enlace a expediente reservado.</p>
           }
           @if(item.can_resend){
-            <button type="button" class="pc-secondary" (click)="choose(item)"
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="choose(item)"
               [disabled]="busy()||blocked()||pending()!==null||freshRequired()">
               Revisar reenvío EMAIL permitido
             </button>
@@ -46,10 +46,10 @@
       }
     </ul>
     <div class="pc-actions">
-      <button type="button" class="pc-secondary" (click)="movePage(-1)"
+      <button matButton="outlined" type="button" class="pc-secondary" (click)="movePage(-1)"
         [disabled]="page()<=1||loading()||busy()||pending()!==null">Anterior</button>
       <span>Página {{page()}}</span>
-      <button type="button" class="pc-secondary" (click)="movePage(1)"
+      <button matButton="outlined" type="button" class="pc-secondary" (click)="movePage(1)"
         [disabled]="!more()||loading()||busy()||pending()!==null">Siguiente</button>
     </div>
     @if(freshRequired()){
@@ -64,7 +64,7 @@
           <textarea [(ngModel)]="reason" maxlength="1000"></textarea>
         </label>
       </fieldset>
-      <button type="button" (click)="resend()"
+      <button matButton="filled" type="button" (click)="resend()"
         [disabled]="busy()||blocked()||pending()!==null||freshRequired()">
         Reencolar intención elegible, no confirmar entrega
       </button>
@@ -74,9 +74,9 @@
         <h4>Intento de reenvío con resultado incierto</h4>
         <p>Intención {{attempt.id}}; versión {{attempt.body.expected_version}}. Se conserva exactamente la misma clave y cuerpo.</p>
         <div class="pc-actions">
-          <button type="button" (click)="resend()" [disabled]="busy()||blocked()">Reintentar mismo envío</button>
-          <button type="button" class="pc-secondary" (click)="load()" [disabled]="busy()">Consultar bandeja</button>
-          <button type="button" class="pc-secondary" (click)="abandon()" [disabled]="busy()">Descartar tras verificar</button>
+          <button matButton="filled" type="button" (click)="resend()" [disabled]="busy()||blocked()">Reintentar mismo envío</button>
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="load()" [disabled]="busy()">Consultar bandeja</button>
+          <button matButton="outlined" type="button" class="pc-secondary" (click)="abandon()" [disabled]="busy()">Descartar tras verificar</button>
         </div>
       </section>
     }

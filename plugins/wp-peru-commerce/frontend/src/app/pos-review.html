@@ -19,7 +19,7 @@
         <p><strong>Resultado incierto.</strong> La sesión puede estar ya
           cerrada.</p>
         <div class="pc-actions">
-          <button type="button" (click)="retry()" [disabled]="busy()">
+          <button matButton="filled" type="button" (click)="retry()" [disabled]="busy()">
             Reintentar con la misma clave</button>
         </div>
       </div>
@@ -44,7 +44,7 @@
           [(ngModel)]="businessDate" [disabled]="blocked()">
       </label>
       <div class="pc-actions">
-        <button type="submit" [disabled]="blocked()">
+        <button matButton="filled" type="submit" [disabled]="blocked()">
           {{ loading() ? 'Buscando…' : 'Buscar sesiones' }}</button>
       </div>
     </form>
@@ -73,16 +73,16 @@
               <dd>{{ item.difference_cents ?? 'Pendiente' }}</dd>
             </dl>
             <div class="pc-actions">
-              <button type="button" class="pc-secondary" (click)="open(item)"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="open(item)"
                 [disabled]="blocked()">Ver movimientos</button>
             </div>
           </li>
         }
       </ul>
       <div class="pc-actions">
-        <button type="button" class="pc-secondary" (click)="load(page() - 1)"
+        <button matButton="outlined" type="button" class="pc-secondary" (click)="load(page() - 1)"
           [disabled]="page() <= 1 || blocked()">Página anterior</button>
-        <button type="button" class="pc-secondary" (click)="load(page() + 1)"
+        <button matButton="outlined" type="button" class="pc-secondary" (click)="load(page() + 1)"
           [disabled]="!hasMore() || blocked()">Página siguiente</button>
       </div>
     }
@@ -160,7 +160,7 @@
                 [disabled]="blocked()">
             </label>
             <div class="pc-actions">
-              <button type="submit" class="pc-secondary" [disabled]="blocked()">
+              <button matButton="outlined" type="submit" class="pc-secondary" [disabled]="blocked()">
                 {{ busy() ? 'Registrando…' : 'Registrar movimiento' }}</button>
             </div>
           </form>
@@ -183,15 +183,15 @@
                 [disabled]="blocked()">
             </label>
             <div class="pc-actions">
-              <button type="submit" [disabled]="blocked()">
+              <button matButton="filled" type="submit" [disabled]="blocked()">
                 {{ busy() ? 'Cerrando…' : 'Cerrar sesión ajena' }}</button>
-              <button type="button" class="pc-secondary" (click)="close()"
+              <button matButton="outlined" type="button" class="pc-secondary" (click)="close()"
                 [disabled]="busy()">Cerrar el detalle</button>
             </div>
           </form>
         } @else {
           <div class="pc-actions">
-            <button type="button" class="pc-secondary" (click)="close()">
+            <button matButton="outlined" type="button" class="pc-secondary" (click)="close()">
               Cerrar el detalle</button>
           </div>
         }

@@ -1,6 +1,8 @@
 import {
   Component, OnDestroy, OnInit, computed, inject, input, output, signal,
 } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import { ApiFailure, PcApi } from './api';
 import type { AdminBootstrap } from './dto';
 import { PosSale } from './pos-sale';
@@ -29,7 +31,8 @@ type PosView = 'sale' | 'session' | 'documents' | 'returns' | 'review';
 @Component({
   selector: 'pc-pos-page',
   standalone: true,
-  imports: [PosSale, PosSession, PosDocuments, PosReturns, PosReview],
+  imports: [MatButton, MatProgressBar, PosSale, PosSession, PosDocuments,
+    PosReturns, PosReview],
   templateUrl: './pos-page.html',
 })
 export class PosPage implements OnInit, OnDestroy {

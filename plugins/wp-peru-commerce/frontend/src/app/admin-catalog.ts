@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import type { AdminBootstrap, Kind } from './dto';
 import { soles } from './dto';
@@ -87,7 +88,7 @@ function variantDraft(v:AdminVariant):VariantDraft {
 @Component({
   selector:'pc-admin-catalog',
   standalone:true,
-  imports:[FormsModule,AdminStock,AdminDigitalFiles],
+  imports:[FormsModule,MatButton,AdminStock,AdminDigitalFiles],
   templateUrl:'./admin-catalog.html',
 })
 export class AdminCatalog implements OnInit {

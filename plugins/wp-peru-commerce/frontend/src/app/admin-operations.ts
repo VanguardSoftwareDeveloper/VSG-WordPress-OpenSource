@@ -1,4 +1,5 @@
 import { Component, computed, input, OnInit, output, signal } from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import type { AdminBootstrap } from './dto';
 import { AdminSettingsPage } from './admin-settings';
 import { AdminCoverage } from './admin-coverage';
@@ -9,7 +10,7 @@ type Section='notifications'|'settings'|'coverage'|'diagnostics';
 
 @Component({
   selector:'pc-admin-operations',standalone:true,
-  imports:[AdminSettingsPage,AdminCoverage,AdminNotifications,AdminDiagnostics],
+  imports:[MatButton,AdminSettingsPage,AdminCoverage,AdminNotifications,AdminDiagnostics],
   templateUrl:'./admin-operations.html'
 })
 export class AdminOperations implements OnInit {

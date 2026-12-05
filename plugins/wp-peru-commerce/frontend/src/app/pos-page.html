@@ -42,23 +42,28 @@
   }
 
   <nav class="pc-actions" aria-label="Pantallas de la caja">
-    <button type="button" [attr.aria-pressed]="view() === 'sale'"
+    <button matButton="filled" type="button" [attr.aria-pressed]="view() === 'sale'"
       (click)="show('sale')" [disabled]="pending() || !canSell()">
       Venta</button>
-    <button type="button" [attr.aria-pressed]="view() === 'session'"
+    <button matButton="filled" type="button" [attr.aria-pressed]="view() === 'session'"
       (click)="show('session')" [disabled]="pending() || !canOperate()">
       Caja</button>
-    <button type="button" [attr.aria-pressed]="view() === 'documents'"
+    <button matButton="filled" type="button" [attr.aria-pressed]="view() === 'documents'"
       (click)="show('documents')"
       [disabled]="pending() || !canRecordDocuments()">
       Comprobantes</button>
-    <button type="button" [attr.aria-pressed]="view() === 'returns'"
+    <button matButton="filled" type="button" [attr.aria-pressed]="view() === 'returns'"
       (click)="show('returns')" [disabled]="pending() || !canReturn()">
       Devoluciones</button>
-    <button type="button" [attr.aria-pressed]="view() === 'review'"
+    <button matButton="filled" type="button" [attr.aria-pressed]="view() === 'review'"
       (click)="show('review')" [disabled]="pending() || !canReview()">
       Revisión de cajas</button>
   </nav>
+
+  @if (pending() || loading()) {
+    <mat-progress-bar class="pc-no-print" mode="indeterminate"
+      aria-label="Operación en curso"/>
+  }
 
   @if (canSell()) {
     <section [hidden]="view() !== 'sale'" aria-label="Venta presencial">
@@ -97,7 +102,7 @@
   }
 
   <div class="pc-actions">
-    <button type="button" class="pc-secondary" (click)="refresh()"
+    <button matButton="outlined" type="button" class="pc-secondary" (click)="refresh()"
       [disabled]="loading() || pending() || !canOperate()">
       {{ loading() ? 'Comprobando…' : 'Comprobar mi caja' }}</button>
   </div>

@@ -39,10 +39,11 @@ Estos casos completan las expectativas de `docs/46-AUDITORIA-INTEGRADA-IMP-71.md
 
 ## P4 — pantallas POS (NO ejecutados)
 
-`scenarios.json` contiene 52 casos: los 50 anteriores más dos del frontend de caja, diseñados al implementar P4 y **no ejecutados**.
+`scenarios.json` contiene 53 casos: los 50 anteriores más tres del frontend de caja, diseñados al implementar P4 y al integrar Angular Material, y **no ejecutados**.
 
 - **R69-51:** los tres estados de disponibilidad de R8-71 en la pantalla de venta. Sin control de existencias no hay tope ni «agotado»; con N unidades el tope es N; con 0 no se puede agregar. Si la disponibilidad cambia entre la búsqueda y el cobro, R8-72 responde 409 sin sobreventa. Verifica que un 0 jamás se lea como «sin control» ni al revés.
 - **R69-52:** nonce caducado y resultado incierto en un turno largo. Una sola renovación del nonce del núcleo, la misma clave de idempotencia en cada reintento, ningún segundo pedido y reimpresión por R8-82 tras un fallo de impresión.
+- **R69-53:** selector de cajas y aislamiento del tema Material. La lista sale de `pos_registers` (R8-19) y solo trae cajas configuradas; con el POS desactivado llega vacía y la pantalla lo explica; una caja ocupada devuelve 409 y una retirada 423. Comprueba además que el tema no se sale de `.pc-app-root` y que el foco y los 44 px se conservan.
 
 Ambos son `manual-ux`: exigen navegador, teclado, lector de pantalla e impresora real de 80 mm. Ninguna inspección estática los acredita.
 

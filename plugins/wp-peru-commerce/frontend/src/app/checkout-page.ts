@@ -1,6 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiFailure, LogicalAttempt, PcApi } from './api';
+import { MatButton } from '@angular/material/button';
+import { ApiFailure, LogicalAttempt, PcApi, queryValue } from './api';
 import { CartState } from './cart-state';
 import { soles, type CheckoutCashResponse, type CheckoutMpResponse,
   type CheckoutRequest, type Contact, type Delivery, type PublicBootstrap,
@@ -23,7 +24,7 @@ interface DistrictPage {
 }
 
 @Component({
-  selector:'pc-checkout',standalone:true,imports:[FormsModule],
+  selector:'pc-checkout',standalone:true,imports:[FormsModule,MatButton],
   templateUrl:'./checkout-page.html',
 })
 export class CheckoutPage implements OnInit {
@@ -94,12 +95,10 @@ export class CheckoutPage implements OnInit {
     this.districtError.set('');
     this.districtMatches.set([]);
     try{
-      // PcApi permite únicamente URL relatives seguras; encodeURIComponent
-      // deja sin escapar !'()* que no están en esa whitelist.
-      const encoded=encodeURIComponent(q).replace(/[!'()*~]/g,
-        c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+      // queryValue vive en api.ts junto a la lista blanca de send() que
+      // obliga a escapar !'()*~ y el espacio: una sola copia.
       const result=await this.api.json<DistrictPage>(
-        'GET','public/ubigeo?page=1&per_page=30&q='+encoded
+        'GET','public/ubigeo?page=1&per_page=30&q='+queryValue(q)
       );
       if(result.status!==200 || !Array.isArray(result.body.items)
         || result.body.items.length>30 || result.body.page!==1

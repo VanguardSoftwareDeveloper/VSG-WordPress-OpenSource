@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { ApiFailure, PcApi } from './api';
 import { CartState } from './cart-state';
 import { PC_CONFIG } from './config';
@@ -8,7 +9,7 @@ import { soles, type Product, type ProductPage, type Slot, type SlotPage } from 
 @Component({
   selector:'pc-cart',
   standalone:true,
-  imports:[FormsModule],
+  imports:[FormsModule,MatButton],
   templateUrl:'./cart-page.html'
 })
 export class CartPage implements OnInit {

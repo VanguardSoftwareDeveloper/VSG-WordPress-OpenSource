@@ -1,5 +1,8 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
+import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { ApiFailure, PcApi } from './api';
 import type { AdminBootstrap } from './dto';
 import { centsAsSoles } from './admin-finance-contract';
@@ -30,7 +33,8 @@ interface SessionAttempt {
 @Component({
   selector: 'pc-pos-session',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, MatButton, MatFormField, MatLabel, MatHint,
+    MatInput],
   templateUrl: './pos-session.html',
 })
 export class PosSession {
@@ -48,6 +52,14 @@ export class PosSession {
     const current = this.session();
     return current && 'open' === current.status ? current : null;
   });
+
+  /**
+   * Cajas configuradas que R8-19 publica a quien opera caja. El
+   * código ya no se teclea: el servidor rechaza una caja que no está
+   * configurada y el arqueo se agrupa por ese código, así que una
+   * errata obligaba a cerrar la sesión equivocada.
+   */
+  readonly registers = computed(() => this.employee().pos_registers ?? []);
 
   readonly busy = signal(false);
   readonly attempt = signal<SessionAttempt | null>(null);
