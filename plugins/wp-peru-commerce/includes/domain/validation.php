@@ -19,6 +19,12 @@ if (!\defined('ABSPATH')) {
 final class Domain_Validation
 {
     private const MAX_SQL_UINT64 = '18446744073709551615';
+    /**
+     * Longitud del título congelado de una línea: el límite de
+     * `Orders_Domain::catalogSnapshot` y de los DTO de línea, cotización y
+     * constancia. El catálogo admite 240 para el nombre del producto.
+     */
+    public const FROZEN_TITLE_MAX = 200;
 
     /** SqlId canónico, BIGINT UNSIGNED como string incluso sobre PHP_INT_MAX. */
     public static function sqlId(string $value): string
@@ -67,6 +73,39 @@ final class Domain_Validation
             return null;
         }
         return self::safeText($value, 100, 'pc_invalid_sku');
+    }
+
+    /**
+     * Título congelado de una línea de pedido: el nombre del producto y,
+     * cuando la variante no es la base, su etiqueta tras un separador.
+     * El nombre se recorta para que la etiqueta quepa, porque es lo que
+     * identifica qué se vendió y no puede perderse; rechazar un título
+     * largo dejaba invendible en los dos canales un producto que el
+     * catálogo publica (admite 240 y la línea 200).
+     *
+     * Devuelve null solo si la etiqueta no deja sitio a una letra del
+     * nombre: eso es catálogo corrupto y lo califica el llamador con su
+     * propio código. No valida el contenido: el llamador comprueba antes
+     * codificación, vacío y caracteres de control.
+     *
+     * Es el mismo cálculo en el canal web y en la caja, de modo que una
+     * misma variante congela el mismo título en ambos.
+     */
+    public static function frozenLineTitle(string $title, ?string $label): ?string
+    {
+        $separator = ' · ';
+        $room = self::FROZEN_TITLE_MAX;
+        if (null !== $label) {
+            $room -= \mb_strlen($label, 'UTF-8')
+                + \mb_strlen($separator, 'UTF-8');
+            if ($room < 1) {
+                return null;
+            }
+        }
+        $base = \mb_strlen($title, 'UTF-8') > $room
+            ? \mb_substr($title, 0, $room, 'UTF-8')
+            : $title;
+        return null === $label ? $base : $base . $separator . $label;
     }
 
     /** Nombre de visualización; no sirve como prueba de identidad. */

@@ -6,27 +6,27 @@
       <h2>{{employee.business_name||'Mi comercio'}}</h2>
       <p>Rol actual: {{employee.role_label==='A'?'Administrador':'Operador'}}</p>
       <p class="pc-muted">Las capacidades visuales son informativas: cada operación REST vuelve a comprobar tu autorización.</p>
-      <p>Catálogo, agenda, pedidos, finanzas, Libro y gestión operativa se muestran por capacidades reales. Cada REST vuelve a comprobar rol, recurso, finalidad, estado y versión.</p>
+      <p>Catálogo, agenda, pedidos, finanzas, Libro, gestión operativa y caja presencial se muestran por capacidades reales. Cada REST vuelve a comprobar rol, recurso, finalidad, estado y versión.</p>
     </div>
     <nav class="pc-actions" aria-label="Secciones del panel">
       <button type="button" [attr.aria-pressed]="section()==='catalog'"
         (click)="showSection('catalog')"
-        [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||!employee.ui_capabilities.includes('perucommerce_catalog_edit')">
+        [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||posPending()||!employee.ui_capabilities.includes('perucommerce_catalog_edit')">
         Catálogo y stock
       </button>
       <button type="button" [attr.aria-pressed]="section()==='agenda'"
         (click)="showSection('agenda')"
-        [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||!employee.ui_capabilities.includes('perucommerce_appointments_manage')">
+        [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||posPending()||!employee.ui_capabilities.includes('perucommerce_appointments_manage')">
         Agenda y citas
       </button>
       <button type="button" [attr.aria-pressed]="section()==='orders'"
         (click)="showSection('orders')"
-        [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||!employee.ui_capabilities.includes('perucommerce_orders_read')">
+        [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||posPending()||!employee.ui_capabilities.includes('perucommerce_orders_read')">
         Pedidos y operaciones
       </button>
       <button type="button" [attr.aria-pressed]="section()==='finance'"
         (click)="showSection('finance')"
-        [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()
+        [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||posPending()
           ||employee.role_label!=='A'
           ||!(employee.ui_capabilities.includes('perucommerce_orders_read')
             ||employee.ui_capabilities.includes('perucommerce_reconciliation_manage'))">
@@ -34,15 +34,24 @@
       </button>
       <button type="button" [attr.aria-pressed]="section()==='legal'"
         (click)="showSection('legal')"
-        [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()
+        [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||posPending()
           ||employee.role_label!=='A'
           ||!(employee.ui_capabilities.includes('perucommerce_complaints_manage')
             ||employee.ui_capabilities.includes('perucommerce_privacy_manage'))">
         Libro y privacidad
       </button>
+      <button type="button" [attr.aria-pressed]="section()==='pos'"
+        (click)="showSection('pos')"
+        [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||posPending()
+          ||!(employee.ui_capabilities.includes('perucommerce_pos_sell')
+            ||employee.ui_capabilities.includes('perucommerce_cash_session_operate')
+            ||employee.ui_capabilities.includes('perucommerce_external_documents_record')
+            ||employee.ui_capabilities.includes('perucommerce_cash_session_review'))">
+        Caja presencial
+      </button>
       <button type="button" [attr.aria-pressed]="section()==='operations'"
         (click)="showSection('operations')"
-        [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()
+        [disabled]="ordersPending()||financePending()||legalPending()||operationsPending()||posPending()
           ||!(employee.ui_capabilities.includes('perucommerce_notifications_operate')
             ||employee.role_label==='A'
               &&employee.ui_capabilities.includes('perucommerce_settings_manage'))">
@@ -77,6 +86,11 @@
         <pc-admin-operations [employee]="employee" (pendingChange)="operationsPending.set($event)"/>
       </section>
     }
+    @if(posVisited()){
+      <section [hidden]="section()!=='pos'" aria-label="Caja presencial">
+        <pc-pos-page [employee]="employee" (pendingChange)="posPending.set($event)"/>
+      </section>
+    }
   }
-  <button class="pc-secondary" type="button" (click)="load()" [disabled]="busy()||ordersPending()||financePending()||legalPending()||operationsPending()">Comprobar sesión</button>
+  <button class="pc-secondary" type="button" (click)="load()" [disabled]="busy()||ordersPending()||financePending()||legalPending()||operationsPending()||posPending()">Comprobar sesión</button>
 </section>

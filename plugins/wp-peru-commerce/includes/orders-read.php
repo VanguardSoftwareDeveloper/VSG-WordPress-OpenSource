@@ -25,15 +25,30 @@ final class Orders_Read
             || !\in_array($state, Orders_Domain::STATES, true))) {
             throw new Rest_Failure('pc_field_invalid',422,false,'state');
         }
+        // D-210/§11: el canal se deriva de pos_session_id y nunca se almacena.
+        $channel = $query['channel'] ?? null;
+        if (null !== $channel && (!is_string($channel)
+            || !in_array($channel, ['web','pos'], true))) {
+            throw new Rest_Failure('pc_field_invalid',422,false,'channel');
+        }
         return Transaction::run(static function (Transaction_Context $tx) use (
-            $window, $state
+            $window, $state, $channel
         ): array {
             $args = [Orders_Domain::table('pc_orders')];
             $sql = 'SELECT id, order_number, status, payment_method, currency, '
-                . 'total_cents, created_at FROM %i';
+                . 'total_cents, pos_session_id, created_at FROM %i';
+            $where = [];
             if (null !== $state) {
-                $sql .= ' WHERE status = %s';
+                $where[] = 'status = %s';
                 $args[] = $state;
+            }
+            if ('web' === $channel) {
+                $where[] = 'pos_session_id IS NULL';
+            } elseif ('pos' === $channel) {
+                $where[] = 'pos_session_id IS NOT NULL';
+            }
+            if ([] !== $where) {
+                $sql .= ' WHERE ' . implode(' AND ', $where);
             }
             $sql .= ' ORDER BY created_at DESC,id DESC LIMIT %d OFFSET %d LOCK IN SHARE MODE';
             $args[] = $window['fetch'];
@@ -56,6 +71,7 @@ final class Orders_Read
                     'created_at'=>Orders_Domain::utc((string) $row['created_at']),
                     'total_cents'=>Orders_Domain::money((string) $row['total_cents']),
                     'payment_indicator'=>$indicators[$id] ?? 'CONCILIACION_PENDIENTE',
+                    'channel'=>null === $row['pos_session_id'] ? 'web' : 'pos',
                 ];
                 // No mostrar contactos en listados masivos al operador.
             }
@@ -98,7 +114,7 @@ final class Orders_Read
                     . 'subtotal_cents, delivery_cents, total_cents, buyer_email, '
                     . 'buyer_phone, customer_snapshot, original_delivery_snapshot, '
                     . 'current_delivery_revision_id, policy_version_id, privacy_version_id, '
-                    . 'confirmed_at, closed_at, created_at, row_version '
+                    . 'confirmed_at, closed_at, created_at, row_version, pos_session_id '
                     . 'FROM %i WHERE id = %s',
                 [Orders_Domain::table('pc_orders'),$id]
             );
@@ -223,7 +239,14 @@ final class Orders_Read
                 throw new Transaction_Failure('pc_orders_invariant_invalid');
             }
 
-            $notice = [
+            // §3: un pedido POS no acepta avisos web (policy/privacy NULL).
+            $pos = null !== $order['pos_session_id'];
+            if ($pos !== (null === $order['policy_version_id'])
+                || $pos !== (null === $order['privacy_version_id'])
+                || $pos && 'cash' !== (string) $order['payment_method']) {
+                throw new Transaction_Failure('pc_orders_invariant_invalid');
+            }
+            $notice = $pos ? null : [
                 'policy_version'=>Orders_Domain::id((string) $order['policy_version_id']),
                 'privacy_version'=>Orders_Domain::id((string) $order['privacy_version_id']),
                 'policy_notice'=>Settings_Store::policyWithin($tx,
@@ -240,8 +263,11 @@ final class Orders_Read
                 'lines'=>$mapped,
                 'total_cents'=>Orders_Domain::money((string) $order['total_cents']),
                 'payment_indicator'=>$indicators[$id] ?? 'CONCILIACION_PENDIENTE',
-                'agreed_notices'=>$notice,
+                'channel'=>$pos ? 'pos' : 'web',
             ];
+            if (null !== $notice) {
+                $data['agreed_notices'] = $notice;
+            }
             $operational = self::operationalWithin($tx,$id);
             if ([] !== $operational) {
                 $data['operational_events'] = $operational;

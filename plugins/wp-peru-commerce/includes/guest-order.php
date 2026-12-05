@@ -228,10 +228,23 @@ final class Guest_Order
         // acreditado. Ajustes/reembolsos/contracargos se etiquetan como
         // CONCILIACION_PENDIENTE hasta tener una proyección financiera
         // completa, no se calculan balances inventados.
+        // §6: un cobro en efectivo redondeado se compone del cobro inicial
+        // y un único ajuste cash_rounding 1..9; juntos suman el total.
+        $rounding=0;
+        if (2===\count($events) && 'cash'===$order['payment_method']
+            && 'cash_rounding'===$events[1]['kind']
+            && 'cash'===$events[1]['provider']
+            && null===$events[1]['payment_attempt_id']) {
+            $rounding=Money::fromSignedLedger((string)$events[1]['amount_cents']);
+            if ($rounding<1 || $rounding>9) {
+                return ['status_label'=>'CONCILIACION_PENDIENTE'];
+            }
+            \array_pop($events);
+        }
         if (1!==\count($events)
             || 'initial_charge'!==$events[0]['kind']
             || $events[0]['provider']!==$order['payment_method']
-            || (string)$events[0]['amount_cents']!==(string)$total) {
+            || (string)$events[0]['amount_cents']!==(string)($total-$rounding)) {
             return ['status_label'=>'CONCILIACION_PENDIENTE'];
         }
         if ('mercado_pago'===$order['payment_method']) {

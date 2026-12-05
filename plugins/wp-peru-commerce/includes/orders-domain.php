@@ -34,6 +34,7 @@ final class Orders_Domain
         'pc_download_rights', 'pc_external_documents', 'pc_audit_log',
         'pc_idempotency', 'pc_sellables', 'pc_digital_assignments',
         'pc_digital_files',
+        'pc_cash_sessions', 'pc_cash_session_movements', 'pc_pos_return_lines',
     ];
 
     public static function table(string $suffix): string
@@ -169,6 +170,10 @@ final class Orders_Domain
     /** Snapshot de contacto limitado: no credenciales/IDs fiscales ni tracking. */
     public static function customerSnapshot(string $raw): array
     {
+        // Pedido POS (§3): sin datos de contacto; decode() rechaza '{}'.
+        if ('{}' === $raw) {
+            return [];
+        }
         $s = self::decode($raw, 4096);
         $allowed = ['recipient', 'phone', 'email'];
         foreach ($s as $key => $value) {

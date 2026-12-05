@@ -138,13 +138,13 @@ final class Quote_Service
                 || !\is_string($row['post_title'])
                 || '' === \trim($row['post_title'])
                 || !\mb_check_encoding($row['post_title'],'UTF-8')
-                || \mb_strlen($row['post_title'],'UTF-8') > 200
+                || \mb_strlen($row['post_title'],'UTF-8') > 240
                 || \preg_match('/[\x00-\x1F\x7F<>]/',$row['post_title'])
                 || !\in_array((string) $row['sale_active'],['0','1'],true)) {
                 throw new Transaction_Failure('pc_quote_invariant_invalid');
             }
             $pid = Domain_Validation::sqlId((string) $row['product_post_id']);
-            $title = (string) $row['post_title'];
+            $label = null;
             if ('base' !== (string) $row['variant_key']) {
                 $label = $labels[$pid][$id] ?? null;
                 if (!\is_string($label) || '' === \trim($label)
@@ -152,14 +152,16 @@ final class Quote_Service
                     || \mb_strlen($label,'UTF-8') > 180) {
                     throw new Transaction_Failure('pc_quote_invariant_invalid');
                 }
-                $separator = ' · ';
-                $availableLength = 200 - \mb_strlen($label,'UTF-8')
-                    - \mb_strlen($separator,'UTF-8');
-                if ($availableLength < 1) {
-                    throw new Transaction_Failure('pc_quote_invariant_invalid');
-                }
-                $title = \mb_substr($title,0,$availableLength,'UTF-8')
-                    . $separator . $label;
+            }
+            // El catálogo admite 240 caracteres de título y la línea 200:
+            // recortar el nombre es lo que ya se hacía para dejar sitio a
+            // la etiqueta, y rechazarlo dejaba invendible un producto que
+            // el catálogo publica. El cálculo es compartido con la caja.
+            $title = Domain_Validation::frozenLineTitle(
+                (string) $row['post_title'], $label
+            );
+            if (null === $title) {
+                throw new Transaction_Failure('pc_quote_invariant_invalid');
             }
             $row['quote_title'] = $title;
             $byId[$id] = $row;

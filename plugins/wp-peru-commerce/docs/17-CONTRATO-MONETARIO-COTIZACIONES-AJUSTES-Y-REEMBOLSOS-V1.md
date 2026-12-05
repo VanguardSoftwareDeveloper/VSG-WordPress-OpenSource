@@ -247,7 +247,7 @@ Los ejemplos están expresados en PEN y presuponen precios comerciales ya fijado
 
 **Estado de salida:** E-04…E-07 aprobados en política D-96…D-148. **PENDIENTES:** J-01…J-05/P0-17/P0-25, E-08, SQL/hosting/ZIP y demás P0; M4-X/C5-X/N6-X/P7-X no son pruebas ejecutadas. No iniciar código.
 
-## Addendum POS V1 — redondeo de efectivo D-207 (27-11-2026; DOCUMENTADO/NO IMPLEMENTADO)
+## Addendum POS V1 — redondeo de efectivo D-207 (27-11-2026; implementado en P3 y revisado estáticamente, no ejecutado)
 
 Fuente vigente: [docs/48](48-CONTRATO-POS-V1-P2.md) §6 y §7 y OpenAPI `0.13.0-draft`. Este addendum enmienda este contrato de forma acotada; el resto de E-04 no cambia y §9 sigue rigiendo los reembolsos del canal web.
 

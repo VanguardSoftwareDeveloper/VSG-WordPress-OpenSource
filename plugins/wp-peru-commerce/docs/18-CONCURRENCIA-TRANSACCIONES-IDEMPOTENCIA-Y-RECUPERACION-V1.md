@@ -299,7 +299,7 @@ La solicitud `POST /guest/requests` R8-12 queda vinculada a `GuestActionRequest.
 
 La PRIMERA ejecución usa una transacción corta única para insertar `pc_cases` con snapshot original, primer `pc_case_events` (con `actor_kind='guest'`, actor_user_id NULL), persistir resultado de `pc_idempotency` y marcar `pc_action_grants.consumed_at`; commit todo o nada, nunca correo/webhook fuera de SQL. Un 202 contiene case_id pero significa solicitud en revisión, **no** cancelación, cambio de dirección ni reembolso ejecutado. Ante pérdida de respuesta o caída PHP, repetir exactamente el intento lógico; no crear caso adicional, no duplicar alertas outbox. Si el contenido no puede reconstruirse o se revocó la sesión, aplicar recuperación autorizada sin exponer PII.
 
-## Addendum POS V1 — idempotencia y concurrencia de caja (D-208/D-210; 27-11-2026; DOCUMENTADO/NO IMPLEMENTADO)
+## Addendum POS V1 — idempotencia y concurrencia de caja (D-208/D-210; 27-11-2026; implementadas en P3 y revisadas estáticamente, no ejecutadas)
 
 Fuente vigente: [docs/48](48-CONTRATO-POS-V1-P2.md) §9 y §12 y OpenAPI `0.13.0-draft`. Extiende E-05 sin invertir su orden de bloqueos ni cambiar D-109…D-122.
 

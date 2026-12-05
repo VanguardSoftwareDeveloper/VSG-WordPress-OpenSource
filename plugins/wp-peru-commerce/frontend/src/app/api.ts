@@ -2,14 +2,32 @@ import { Injectable, inject } from '@angular/core';
 import { PC_CONFIG } from './config';
 
 /**
+ * Valor de un parámetro de consulta admitido por la lista blanca de
+ * `send()`. `encodeURIComponent` deja sin escapar `!'()*~`, y
+ * `URLSearchParams` escribe el espacio como `+`: ninguno de esos
+ * caracteres pasa la lista, así que se codifican aquí.
+ */
+export function queryValue(raw: string): string {
+  return encodeURIComponent(raw).replace(
+    /[!'()*~]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+}
+
+/**
  * Cliente same-origin: jamás almacena OTP, token, cookie, nonce o PII en
  * localStorage/sessionStorage ni interpreta un 202 como venta confirmada.
  */
 export class ApiFailure extends Error {
+  /**
+   * `reason` es `data.details.reason` del sobre de error, la causa del
+   * catálogo de docs/48 §11 (`[a-z_]{1,60}`, jamás IDs, importes ni PII).
+   * Llega vacía cuando el endpoint no la declara: el código y el estatus
+   * siguen siendo la verdad y ninguna pantalla depende de ella.
+   */
   constructor(
     readonly status: number,
     readonly code: string,
     readonly retryable: boolean,
+    readonly reason = '',
   ) { super(ApiFailure.describe(status)); }
 
   static describe(status: number): string {
@@ -33,6 +51,43 @@ export interface ApiReply<T> { readonly status: number; readonly body: T; }
 @Injectable({providedIn:'root'})
 export class PcApi {
   private readonly config = inject(PC_CONFIG);
+  /**
+   * Nonce vigente. Solo cambia si `renewNonce()` obtiene uno nuevo del
+   * núcleo WordPress: ninguna otra pantalla altera el que entregó PHP.
+   */
+  private renewed: string | null = null;
+
+  /**
+   * docs/48 §12: un turno de caja dura más que el nonce REST. Pide uno
+   * nuevo a la acción `rest-nonce` del núcleo para que la pantalla
+   * reintente UNA vez con la MISMA clave de idempotencia, sin perder el
+   * carrito. No es un endpoint propio, no renueva la sesión de WordPress
+   * y, si la sesión terminó de verdad, el núcleo responde algo que no es
+   * un nonce y esto devuelve false: entonces hay que volver a entrar.
+   */
+  async renewNonce(): Promise<boolean> {
+    const base = this.config.nonceUrl;
+    if (!base) { return false; }
+    let url: URL;
+    try { url = new URL(base, location.href); }
+    catch { return false; }
+    if (url.origin !== location.origin || url.protocol !== 'https:') {
+      return false;
+    }
+    url.searchParams.set('action', 'rest-nonce');
+    let response: Response;
+    try {
+      response = await fetch(url.href, {
+        method: 'GET', credentials: 'same-origin', redirect: 'error',
+        cache: 'no-store', headers: {'Accept': 'text/plain'},
+      });
+    } catch { return false; }
+    if (!response.ok) { return false; }
+    const text = (await response.text()).trim();
+    if (!/^[A-Za-z0-9]{8,64}$/.test(text)) { return false; }
+    this.renewed = text;
+    return true;
+  }
 
   async json<T>(
     method: 'GET'|'POST'|'PUT'|'PATCH',
@@ -66,7 +121,7 @@ export class PcApi {
         method:'GET',credentials:'same-origin',redirect:'error',
         cache:'no-store',headers:{
           'Accept':'application/octet-stream',
-          'X-WP-Nonce':this.config.nonce,
+          'X-WP-Nonce':this.renewed??this.config.nonce,
         }
       });
     }catch {
@@ -89,6 +144,17 @@ export class PcApi {
     return {blob,filename};
   }
 
+  /** `{code,message,data:{status,retryable,details:{reason}}}` de WP_Error. */
+  private static reasonOf(obj: Record<string,unknown>): string {
+    const data = obj['data'];
+    const details = data && typeof data==='object'
+      ? (data as Record<string,unknown>)['details'] : null;
+    const reason = details && typeof details==='object'
+      ? (details as Record<string,unknown>)['reason'] : null;
+    return typeof reason==='string' && /^[a-z_]{1,60}$/.test(reason)
+      ? reason : '';
+  }
+
   private async send<T>(
     method:string, resource:string, payload?: object | FormData,
   ):Promise<ApiReply<T>> {
@@ -101,7 +167,8 @@ export class PcApi {
       throw new ApiFailure(400,'pc_invalid_origin',false);
     }
     const headers:Record<string,string>={'Accept':'application/json'};
-    if (this.config.nonce) { headers['X-WP-Nonce']=this.config.nonce; }
+    const nonce=this.renewed??this.config.nonce;
+    if (nonce) { headers['X-WP-Nonce']=nonce; }
     if (payload && !(payload instanceof FormData)) {
       headers['Content-Type']='application/json';
     }
@@ -126,7 +193,8 @@ export class PcApi {
       const obj = data && typeof data==='object' ? data as Record<string,unknown> : {};
       throw new ApiFailure(response.status,
         typeof obj['code']==='string' ? obj['code'] : 'pc_request_failed',
-        response.status===429 || response.status===503 || response.status===423);
+        response.status===429 || response.status===503 || response.status===423,
+        PcApi.reasonOf(obj));
     }
     if (!data || typeof data!=='object' || Array.isArray(data)) {
       throw new ApiFailure(response.status,'pc_result_invalid',false);

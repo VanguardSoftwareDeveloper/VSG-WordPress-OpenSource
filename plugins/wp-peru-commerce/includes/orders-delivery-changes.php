@@ -478,6 +478,10 @@ final class Orders_Delivery_Changes
             if ('initial_charge'===$event['kind']
                 && $amount>0 && $event['provider']===$method) {
                 ++$count;
+            } elseif ('cash'===$method && 'cash_rounding'===$event['kind']
+                && 'cash'===$event['provider']
+                && $amount>=1 && $amount<=9) {
+                // Neutral: ajuste de redondeo del cobro en efectivo (§6).
             } else {
                 $ambiguous=true;
             }

@@ -83,6 +83,106 @@ El lector `includes/angular-surfaces.php` ahora exige schema de manifest `peruco
 Existe `LICENSE` GPL v2 íntegra y `tools/stage-distribution.mjs` como fuente para staging de dos árboles vinculados al mismo commit: plugin instalable PHP+assets vs fuente correspondiente con PHP/TS/HTML/CSS, scripts, lockfile, LICENSE y notices. No crea ZIP; la auditoría de licencias de dependencias y el empaquetado final se difieren al release real IMP-72. Instrucciones en `distribution/SOURCE-INSTRUCTIONS.md`.
 
 **Bloqueos actuales:** `frontend/package-lock.json` no existe ni se inventó, no se instalaron dependencias, no hay `frontend/dist`, `assets/app`, `pc-assets.json`, notices de build, staging, ZIP ni paquete fuente. No se ejecutaron Node/npm, TypeScript, build Angular, PHP/SQL, tests, navegador o despliegue. La correspondencia de salida, capacidades WP, CSP/cache/LiteSpeed y GPL real se validarán en IMP-72 autorizada.
+## P4: caja presencial (POS V1)
+
+`pos-contract.ts` traduce R8-71…R8-83 de OpenAPI `0.13.0-draft` a tipos y
+validadores. No añade endpoints, tablas, estados ni capacidades, y ningún
+tipo concede un permiso: el servidor revalida rol, capacidad, recurso,
+estado y versión en cada llamada. Reutiliza los validadores del panel
+(`checkReason`, `checkExternalId`, `centsAsSoles`, `validSqlId`,
+`labelLocal`) en lugar de duplicar sus reglas.
+
+`pos-page.ts/html` es el anfitrión dentro del panel (`section 'pos'` de
+`admin-page`). Lee R8-74 una vez y reparte la sesión abierta; sin sesión el
+servidor responde 404, que es el estado normal antes de abrir la caja, no
+un fallo. Allí viven los avisos persistentes del contrato (§13): sin sesión
+abierta, comprobantes pendientes —la cifra la trae R8-74, sin una segunda
+llamada—, sesión abierta más de 24 horas y bloqueo sin conexión, porque no
+hay modo fuera de línea. El aviso de más de S/700 es del carrito y vive en
+la pantalla de venta.
+
+`pos-sale.ts/html` cubre R8-71, R8-72 y R8-82. La búsqueda devuelve el foco
+al buscador tras cada escaneo y hay atajos visibles (F9 cobrar, F8 vaciar
+en dos pulsaciones, F2 volver al buscador). El panel de totales muestra
+total original, ajuste por redondeo, efectivo a cobrar, entregado y vuelto;
+los importes se calculan en `BigInt` sobre céntimos y se envían como
+esperados, de modo que un desacuerdo con el servidor es 409 sin escritura.
+La clave de idempotencia nace al pulsar «Cobrar» y editar el carrito la
+invalida. Un fallo de impresión no repite la venta: la constancia se vuelve
+a leer con R8-82.
+
+**Los tres estados de disponibilidad.** `track_stock` manda:
+ausencia de control (campo `available_units` no presente) no limita la
+venta; `N ≥ 1` acota la cantidad; `0` es agotado y el servidor rechaza
+cualquier cantidad. La pantalla nunca interpreta un 0 como «sin control» ni
+bloquea una venta legítima de un producto sin existencias controladas.
+
+`pos-session.ts/html` cubre R8-73 y R8-76. El arqueo es ciego: cuando el
+servidor omite esperado y diferencia —porque quien cierra no tiene
+`cash_session_review`— la pantalla no los muestra en lugar de suponer un 0.
+
+`pos-review.ts/html` cubre R8-77, R8-78, R8-75 y R8-79, solo para A. Los
+ingresos y retiros manuales viven aquí, sobre cualquier sesión abierta,
+como permite el contrato, y no se repiten en la pantalla de la caja propia.
+Tras un movimiento el detalle se vuelve a leer, porque la fila avanzó de
+versión.
+
+`pos-documents.ts/html` cubre R8-80 y R8-81: registra la REFERENCIA de un
+comprobante emitido fuera. Los importes no son libres y la pantalla ofrece
+solo las combinaciones del contrato: en una venta el total es el del pedido
+y el redondeo es 0 o el ajuste ya registrado; en una nota de crédito el
+pagadero es el reembolso del expediente y el total impreso admite hasta
+nueve céntimos más, sin pasar del valor devuelto. Nunca pide el número de
+documento del comprador, solo su tipo.
+
+`pos-returns.ts/html` cubre R8-83, solo para A con `orders_read`,
+`refunds_record_external` y `stock_manage`. El reembolso total es la suma de
+las líneas, el reingreso al stock exige inspección apta y el tope de
+unidades que muestra la pantalla es orientativo: las devoluciones de
+expedientes anteriores no viajan en el DTO y el servidor impone el tope
+real (`return_units_exceeded`).
+
+**`expected_version` de los pedidos.** R8-80 y el detalle de R8-83 no
+publican la versión de la fila del pedido, que R8-81 y R8-83 exigen. Se lee
+de R8-21 (`AdminOrder.row_version`), operación ya autorizada para A y O con
+`orders_read`. No se inventó ninguna operación nueva.
+
+**Resultados inciertos.** Un 0, un 5xx o `pc_operation_uncertain` congelan
+el intento con su cuerpo y su clave: la pantalla ofrece reintentar con la
+MISMA clave y explica que la operación puede estar registrada. Nunca
+reintenta con otra clave ni descarta el carrito. Un 403
+`rest_cookie_invalid_nonce` renueva el nonce contra la acción `rest-nonce`
+del núcleo y reintenta una sola vez, para que un turno largo no pierda la
+venta; si la sesión de WordPress terminó de verdad, el reintento falla y
+hay que volver a entrar.
+
+**Instantes.** `issued_at` se escribe en UTC explícito, la convención que
+ya usa la agenda, y la pantalla muestra al lado su lectura en
+`America/Lima` para que nadie haga la resta a mano.
+
+**Constancia de 80 mm.** `styles.css` añade `.pc-receipt*` y, al imprimir
+con una constancia en pantalla, oculta todo lo demás. El título es
+«Constancia de operación»: la leyenda y el recordatorio los escribe el
+servidor (R8-82) y no hay desglose de IGV ni las palabras boleta, factura o
+ticket como título.
+
+**Divergencias declaradas.** (1) docs/48 §13 menciona Angular Material; el
+workspace no lo tiene y esta tarea no autoriza instalar dependencias, así
+que las pantallas usan el CSS propio del plugin, ya presente y con los
+mismos objetivos de D-16/D-17. (2) Ninguna operación publica la lista de
+cajas a un operador (`AdminSettings.pos` es A con `settings_manage`), de
+modo que el código de caja se escribe y se valida contra
+`^[a-z0-9_-]{1,32}$`; el servidor lo comprueba contra los ajustes. No se
+creó un endpoint para ello.
+
+**No ejecutado en P4.** No se instalaron dependencias ni se compiló, no se
+ejecutaron pruebas, navegador, PHP, SQL, migraciones, ZIP ni despliegue. La
+verificación fue estática: lectura del contrato, de los servicios PHP y de
+los consumidores, más comprobación de que cada import y cada identificador
+de plantilla existe. WCAG 2.2 AA, 44×44 CSS, impresión real en una
+impresora de 80 mm y el comportamiento con red intermitente siguen
+pendientes de P-C.
+
 ## Validación pendiente
 
 No se ejecutaron PHP/lint, SQL, compilaciones, pruebas, navegación, CSP, servicio, instalación, migración ni despliegue. Permanecen pendientes WP real en sitio/subdirectorio, concurrencia, privacidad, provisión P-C por comercio, reglas MP, WCAG 2.2 AA, toque 44×44 CSS, dependencias verificadas, manifiesto/asset fingerprint, licencia GPL, ZIP y restauración.

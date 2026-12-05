@@ -2,7 +2,7 @@
 /**
  * IMP-12 — errores REST uniformes E08-M.
  * No propagar excepciones SQL, PII, body HTTP, mensajes de terceros o rutas
- * físicas. Solo códigos pc_*/estatus previstos por el OpenAPI de la ruta.
+ * físicas. Solo códigos `pc_*` y estatus previstos por el OpenAPI de la ruta.
  *
  * @package PeruCommerce
  */
@@ -154,6 +154,8 @@ final class Rest_Errors
         'pc_pos_payable_invalid' => ['pc_field_invalid', null, 'payable_cents'],
         'pc_pos_not_ready' => ['pc_module_not_ready', null, null],
         'pc_pos_invariant_invalid' => ['pc_dependency_unavailable', null, null],
+        'pc_pos_refund_sum_invalid' => ['pc_field_invalid', null, 'refund_cents'],
+        'pc_pos_cash_session_invalid' => ['pc_field_invalid', null, 'cash_session_id'],
     ];
 
     public static function fromThrowable(string $operationId, \Throwable $error): \WP_Error
@@ -564,6 +566,24 @@ final class Rest_Errors
                     => self::make($operationId, 'pc_access_denied'),
                 'pc_catalog_conflict'
                     => self::make($operationId, 'pc_conflict'),
+                // IMP-52/docs/48 §8: R8-64 y R8-81 fallan dentro de su
+                // transacción con códigos internos; nunca error 500.
+                'pc_document_conflict'
+                    => self::make($operationId, 'pc_conflict'),
+                'pc_document_ineligible'
+                    => self::make($operationId, 'pc_business_ineligible'),
+                'pc_document_kind_ineligible'
+                    => self::make($operationId, 'pc_business_ineligible', 'document_kind'),
+                'pc_document_issued_at_invalid'
+                    => self::make($operationId, 'pc_business_ineligible', 'issued_at'),
+                'pc_document_source_invalid'
+                    => self::make($operationId, 'pc_field_invalid', 'source_document_id'),
+                'pc_document_field_invalid'
+                    => self::make($operationId, 'pc_field_invalid'),
+                'pc_document_not_ready'
+                    => self::make($operationId, 'pc_module_not_ready'),
+                'pc_document_write_failed'
+                    => self::make($operationId, 'pc_dependency_unavailable'),
                 'pc_deadlock', 'pc_lock_timeout',
                 'pc_version_conflict', 'pc_idempotency_conflict',
                 'pc_unique_conflict', 'pc_settings_version_conflict',

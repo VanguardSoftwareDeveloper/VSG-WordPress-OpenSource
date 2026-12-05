@@ -7,38 +7,43 @@ import { AdminOrders } from './admin-orders';
 import { AdminFinance } from './admin-finance';
 import { AdminLegal } from './admin-legal';
 import { AdminOperations } from './admin-operations';
+import { PosPage } from './pos-page';
 
 @Component({
-  selector:'pc-admin',standalone:true,imports:[AdminCatalog,AdminAgenda,AdminOrders,AdminFinance,AdminLegal,AdminOperations],templateUrl:'./admin-page.html'
+  selector:'pc-admin',standalone:true,imports:[AdminCatalog,AdminAgenda,AdminOrders,AdminFinance,AdminLegal,AdminOperations,PosPage],templateUrl:'./admin-page.html'
 })
 export class AdminPage implements OnInit {
   readonly api=inject(PcApi);
   readonly state=signal<AdminBootstrap|null>(null);
   readonly busy=signal(false);
   readonly notice=signal('');
-  readonly section=signal<'catalog'|'agenda'|'orders'|'finance'|'legal'|'operations'>('catalog');
+  readonly section=signal<'catalog'|'agenda'|'orders'|'finance'|'legal'|'operations'|'pos'>('catalog');
   readonly agendaVisited=signal(false);
   readonly ordersVisited=signal(false);
   readonly financeVisited=signal(false);
   readonly legalVisited=signal(false);
   readonly operationsVisited=signal(false);
+  readonly posVisited=signal(false);
   readonly ordersPending=signal(false);
   readonly financePending=signal(false);
   readonly legalPending=signal(false);
   readonly operationsPending=signal(false);
-  showSection(view:'catalog'|'agenda'|'orders'|'finance'|'legal'|'operations'):void {
-    if(this.ordersPending()||this.financePending()||this.legalPending()||this.operationsPending())return;
+  readonly posPending=signal(false);
+  showSection(view:'catalog'|'agenda'|'orders'|'finance'|'legal'|'operations'|'pos'):void {
+    if(this.ordersPending()||this.financePending()||this.legalPending()
+      ||this.operationsPending()||this.posPending())return;
     this.section.set(view);
     if(view==='agenda')this.agendaVisited.set(true);
     if(view==='orders')this.ordersVisited.set(true);
     if(view==='finance')this.financeVisited.set(true);
     if(view==='legal')this.legalVisited.set(true);
     if(view==='operations')this.operationsVisited.set(true);
+    if(view==='pos')this.posVisited.set(true);
   }
   ngOnInit():void{void this.load();}
   async load():Promise<void>{
     if(this.busy()||this.ordersPending()||this.financePending()
-      ||this.legalPending()||this.operationsPending())return;
+      ||this.legalPending()||this.operationsPending()||this.posPending())return;
     this.busy.set(true);
     this.notice.set('Comprobando sesión y permisos vigentes…');
     try{
@@ -84,6 +89,20 @@ export class AdminPage implements OnInit {
       if(!result.body.ui_capabilities.includes('perucommerce_catalog_edit')
         && result.body.ui_capabilities.includes('perucommerce_appointments_manage')) {
         this.showSection('agenda');
+      }
+      // P4: quien solo atiende la caja entra directo al POS.
+      if(!result.body.ui_capabilities.includes('perucommerce_catalog_edit')
+        &&!result.body.ui_capabilities.includes('perucommerce_appointments_manage')
+        &&!result.body.ui_capabilities.includes('perucommerce_orders_read')
+        &&!result.body.ui_capabilities.includes('perucommerce_reconciliation_manage')
+        &&!result.body.ui_capabilities.includes('perucommerce_complaints_manage')
+        &&!result.body.ui_capabilities.includes('perucommerce_privacy_manage')
+        &&!result.body.ui_capabilities.includes('perucommerce_notifications_operate')
+        &&!(result.body.role_label==='A'
+          &&result.body.ui_capabilities.includes('perucommerce_settings_manage'))
+        &&(result.body.ui_capabilities.includes('perucommerce_pos_sell')
+          ||result.body.ui_capabilities.includes('perucommerce_cash_session_operate'))){
+        this.showSection('pos');
       }
       this.notice.set('Panel cargado. Las acciones se habilitan según el permiso que compruebe el servidor.');
     }catch(error){

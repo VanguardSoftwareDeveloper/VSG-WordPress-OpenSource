@@ -108,10 +108,17 @@ final class Angular_Surfaces
         $digitalOpenNonce=$digitalOpen
             ? \wp_create_nonce('perucommerce_digital_case_open') : '';
         $checkout=self::pageUrl('checkout');
+        // docs/48 Sec. 12: un turno de caja dura mas que el nonce REST. La
+        // pantalla lo renueva con la accion `rest-nonce` del nucleo y
+        // reintenta UNA vez con la misma clave de idempotencia, sin perder
+        // el carrito. Es la URL del nucleo, no un endpoint propio, y solo
+        // se entrega al panel autenticado.
+        $nonceUrl='admin'===$scene ? \admin_url('admin-ajax.php') : '';
         return '<pc-root class="pc-app-root" data-scene="'.\esc_attr($scene).'"'
             .' data-api="'.\esc_url($base).'"'
             .' data-checkout="'.\esc_url($checkout??'').'"'
             .' data-nonce="'.\esc_attr($nonce).'"'
+            .' data-nonce-url="'.\esc_url($nonceUrl).'"'
             .' data-digital-open-url="'.\esc_url($digitalOpenUrl).'"'
             .' data-digital-open-nonce="'.\esc_attr($digitalOpenNonce).'"'
             .' data-locale="es-PE" data-currency="PEN">'

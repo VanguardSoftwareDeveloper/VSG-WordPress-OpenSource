@@ -14,7 +14,7 @@
     "site_id": 1,
     "db_prefix": "pc69_",
     "schema_from": "1.0.0",
-    "schema_target": "1.0.2",
+    "schema_target": "1.1.0",
     "other_site_id": 2,
     "domain": "https://example.invalid",
     "environment": "synthetic_only"
@@ -51,6 +51,24 @@
       "buffer_before_minutes": 10,
       "buffer_after_minutes": 10,
       "active": true
+    },
+    {
+      "id": "104",
+      "kind": "physical",
+      "price_cents": "617",
+      "stock_units": 3,
+      "stock_controlled": true,
+      "active": true,
+      "note": "POS docs/48 §7: dos unidades dan T=1234, R=1230 y ajuste 4"
+    },
+    {
+      "id": "105",
+      "kind": "physical",
+      "price_cents": "9",
+      "stock_units": 1,
+      "stock_controlled": true,
+      "active": true,
+      "note": "POS docs/48 §6: total por debajo del mínimo cobrable en efectivo"
     }
   ],
   "carts": [
@@ -114,6 +132,45 @@
         "email": "buyer@example.invalid"
       },
       "expected_denial": "digital_requires_online_payment"
+    },
+    {
+      "id": "pos-cash-rounding",
+      "payment": "cash",
+      "channel": "pos",
+      "items": [
+        {
+          "sellable_id": "104",
+          "quantity": 2
+        }
+      ],
+      "delivery_cents": "0",
+      "expected_total_cents": "1234",
+      "contact": {
+        "phone": null,
+        "email": null
+      },
+      "expected_cash_due_cents": "1230",
+      "expected_rounding_cents": 4,
+      "expected_service_appointments": 0,
+      "expected_digital_rights": 0
+    },
+    {
+      "id": "pos-cash-below-minimum",
+      "payment": "cash",
+      "channel": "pos",
+      "items": [
+        {
+          "sellable_id": "105",
+          "quantity": 1
+        }
+      ],
+      "delivery_cents": "0",
+      "expected_total_cents": "9",
+      "contact": {
+        "phone": null,
+        "email": null
+      },
+      "expected_denial": "cash_total_below_minimum"
     }
   ],
   "concurrency": {

@@ -9,7 +9,7 @@
 
 **FUENTE REST VIGENTE D-200 (18-11-2026):** OpenAPI `0.12.0-draft` (69 REST/66 rutas/138 esquemas). R8-64 sigue registrando documentos emitidos externamente; R8-70 solo cierra expediente físico parcial sin emisión, devolución ni efecto fiscal por sí mismo. Los textos del corte 0.5 no vuelven a ser fuentes vigentes. Sin emisión SUNAT ni pruebas.
 
-**FUENTE REST VIGENTE D-210 (27-11-2026):** OpenAPI `0.13.0-draft` (82 REST/78 rutas/162 esquemas). R8-64 queda sin cambios para el canal web. El POS V1 añade R8-80/81 para registrar la referencia del comprobante emitido externamente por cada pedido `pos` (D-206) y R8-83 para la devolución presencial ([docs/48](48-CONTRATO-POS-V1-P2.md) §7, §8 y §11). Ambas siguen sin emitir, validar ni declarar CPE; solo se guarda `buyer_id_type`, nunca el número de documento. **DOCUMENTADO/NO IMPLEMENTADO**; sin pruebas.
+**FUENTE REST VIGENTE D-210 (27-11-2026):** OpenAPI `0.13.0-draft` (82 REST/78 rutas/162 esquemas). R8-64 queda sin cambios para el canal web. El POS V1 añade R8-80/81 para registrar la referencia del comprobante emitido externamente por cada pedido `pos` (D-206) y R8-83 para la devolución presencial ([docs/48](48-CONTRATO-POS-V1-P2.md) §7, §8 y §11). Ambas siguen sin emitir, validar ni declarar CPE; solo se guarda `buyer_id_type`, nunca el número de documento. **Estado P3 (04-12-2026):** R8-80, R8-81 y R8-83 están **implementadas y revisadas estáticamente, no ejecutadas**; sin pruebas y sin emisión, validación ni declaración de CPE.
 
 ## 1. Frontera irrevocable de V1
 

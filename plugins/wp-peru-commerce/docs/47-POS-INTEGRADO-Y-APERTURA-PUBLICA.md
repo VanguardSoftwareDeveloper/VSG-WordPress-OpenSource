@@ -1,8 +1,8 @@
 # PeruCommerce — POS integrado y preparación de publicación pública
 
-**Decisión del propietario: 2026-11-22. Estado: ampliación de alcance autorizada; POS NO IMPLEMENTADO; publicación pública NO REALIZADA.**
+**Decisión del propietario: 2026-11-22. Estado al 04-12-2026: ampliación de alcance autorizada; POS ESCRITO Y REVISADO ESTÁTICAMENTE en P3 (backend) y P4 (pantallas), NO COMPILADO, NO PROBADO Y NO DESPLEGADO, con el corte 1 publicado en `main` (`66dfabf`) y el resto SIN COMMIT; publicación pública NO REALIZADA.** La existencia de la fuente no acredita funcionamiento: P6 y las puertas P-C/P-D siguen sin autorización ni ejecución.
 
-**Ratificación P1 (2026-11-27):** el propietario ratificó el alcance POS V1 y las decisiones D1–D14 con precisiones obligatorias, registradas como D-201…D-210. El contrato P2 está **DOCUMENTADO/NO IMPLEMENTADO** en [docs/48](48-CONTRATO-POS-V1-P2.md) y en OpenAPI `0.13.0-draft`. Donde esta adenda y docs/48 difieran, prevalece docs/48.
+**Ratificación P1 (2026-11-27):** el propietario ratificó el alcance POS V1 y las decisiones D1–D14 con precisiones obligatorias, registradas como D-201…D-210. El contrato P2 está en [docs/48](48-CONTRATO-POS-V1-P2.md) y en OpenAPI `0.13.0-draft`; tras los cortes 1–3 de P3 (04-12-2026) su backend está **implementado y revisado estáticamente, no ejecutado** ([docs/43](43-ESTADO-IMPLEMENTACION.md)). Donde esta adenda y docs/48 difieran, prevalece docs/48.
 
 **Nota de ubicación (2026-11-26):** la fuente se consolidó en el repositorio público canónico `VSG-WordPress-OpenSource` ([registro](../../../docs/SOURCE-CONSOLIDATION.md)). Las referencias a `Vanguard-WordPress-Plugins` y a un repositorio propio de PeruCommerce describen la decisión de 2026-11-22 y quedan superadas solo en cuanto a ubicación. «Publicación pública NO REALIZADA» se refiere al paquete distribuible: no existe release, build ni ZIP verificados.
 
@@ -38,14 +38,14 @@ Corte funcional ratificado (D-201…D-207). El contrato detallado está en [docs
 
 ## 3. Orden de ingeniería antes de la publicación
 
-| Paso | Entregable | Estado al 2026-11-27 |
+| Paso | Entregable | Estado al 2026-12-04 |
 | --- | --- | --- |
 | P1 | Ratificar corte del POS V1, operaciones, roles, caja y efectos sobre pedidos web | RATIFICADO el 2026-11-27 (D-201), con precisiones del propietario |
 | P1b | Resolver contractualmente el redondeo del efectivo | RESUELTO CONTRACTUALMENTE (D-207); validación contable antes de P-D |
-| P2 | Extender contratos REST/OpenAPI, trazabilidad PER, estados, permisos, DDL/migración y criterios de aceptación solo para las operaciones realmente necesarias | DOCUMENTADO/NO IMPLEMENTADO ([docs/48](48-CONTRATO-POS-V1-P2.md), OpenAPI `0.13.0-draft`) |
-| P3 | Implementar backend transaccional POS reutilizando dominio y endpoints existentes donde sea correcto, sin inventar estados ni atajos de caja | PENDIENTE |
-| P4 | Implementar superficies Angular POS para escritorio/móvil, impresión y manejo de fallos/reintentos | PENDIENTE |
-| P5 | Revisar estáticamente consumidores, esquema, migraciones, permisos, stock, dinero, redirecciones, scripts y documentación directamente afectados | PENDIENTE |
+| P2 | Extender contratos REST/OpenAPI, trazabilidad PER, estados, permisos, DDL/migración y criterios de aceptación solo para las operaciones realmente necesarias | CONTRATADO el 2026-11-27 ([docs/48](48-CONTRATO-POS-V1-P2.md), OpenAPI `0.13.0-draft`), con los ajustes D-211…D-216 |
+| P3 | Implementar backend transaccional POS reutilizando dominio y endpoints existentes donde sea correcto, sin inventar estados ni atajos de caja | ESCRITO Y REVISADO ESTÁTICAMENTE en tres cortes (04-12-2026): el corte 1 publicado en `main` (`66dfabf`), los cortes 2 y 3 SIN COMMIT. Sin compilación, prueba, migración ni despliegue |
+| P4 | Implementar superficies Angular POS para escritorio/móvil, impresión y manejo de fallos/reintentos | ESCRITA Y REVISADA ESTÁTICAMENTE el 04-12-2026, SIN COMMIT: **seis pantallas y su módulo de contrato compartido, 13 archivos** `frontend/src/app/pos-*.ts/html` (venta, caja propia, comprobantes, devoluciones, revisión de cajas y anfitrión) dentro del workspace existente, con la constancia imprimible de 80 mm, la renovación única del nonce, el resultado incierto congelado y los avisos del contrato. Sin compilación, prueba ni despliegue: la impresión real, A-232 y la red intermitente son P-C |
+| P5 | Revisar estáticamente consumidores, esquema, migraciones, permisos, stock, dinero, redirecciones, scripts y documentación directamente afectados | HECHA en dos partes el 04-12-2026 (docs/48 §16): el backend POS y sus consumidores (tres defectos corregidos, seis límites de contrato resueltos) y las pantallas con sus consumidores (seis defectos corregidos, uno de ellos en el panel de pedidos del canal web). Rutas, cuerpos, estados y capacidades contrastados uno a uno con OpenAPI, los espejos PHP y el controlador |
 | P6 | **Con autorización específica de ejecución:** compilar, realizar pruebas de integración/concurrencia/caja, verificar WordPress/PHP/Angular, dependencias, UX/accesibilidad, y resolver IMP-72 y puertas P-C/P-D aplicables | NO AUTORIZADO NI EJECUTADO AQUÍ |
 | P7 | Auditar fuentes GPL, dependencias, avisos, assets/licencias, fuentes del frontend, secretos e historial, y preparar ZIP + paquete fuente correspondiente | PENDIENTE |
 | P8 | Separar un repositorio canónico limpio de PeruCommerce, verificar que contenga solo sus archivos autorizados, hacer pública su fuente y adaptar referencias del catálogo privado sin duplicar el mantenimiento | NO REALIZADO |

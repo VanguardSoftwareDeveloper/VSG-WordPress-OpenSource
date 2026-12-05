@@ -37,6 +37,15 @@ La integración de UI y backend requiere verificaciones **nuevas** sobre estos r
 
 Estos casos completan las expectativas de `docs/46-AUDITORIA-INTEGRADA-IMP-71.md` y se agregan a la planificación de IMP-72; **no** existe todavía código que automatice una integración WordPress+MP de estos recorridos ni resultados registrados. No simular proveedor como evidencia real.
 
+## P4 — pantallas POS (NO ejecutados)
+
+`scenarios.json` contiene 52 casos: los 50 anteriores más dos del frontend de caja, diseñados al implementar P4 y **no ejecutados**.
+
+- **R69-51:** los tres estados de disponibilidad de R8-71 en la pantalla de venta. Sin control de existencias no hay tope ni «agotado»; con N unidades el tope es N; con 0 no se puede agregar. Si la disponibilidad cambia entre la búsqueda y el cobro, R8-72 responde 409 sin sobreventa. Verifica que un 0 jamás se lea como «sin control» ni al revés.
+- **R69-52:** nonce caducado y resultado incierto en un turno largo. Una sola renovación del nonce del núcleo, la misma clave de idempotencia en cada reintento, ningún segundo pedido y reimpresión por R8-82 tras un fallo de impresión.
+
+Ambos son `manual-ux`: exigen navegador, teclado, lector de pantalla e impresora real de 80 mm. Ninguna inspección estática los acredita.
+
 ## Protocolo para una futura ejecución autorizada (NO ejecutado en IMP-69)
 
 Antes de ejecutar cualquier comando debe existir autorización P-C específica, PHP 8.3+ y/o Node compatible reales y, para pruebas de integración, una **instalación WordPress exclusivamente de laboratorio** con MySQL/MariaDB, PHP, HTTPS y configuración/factores de cada caso verificables. Los scripts no crean ese entorno, no conectan credenciales ni fuerzan la apertura de gates.

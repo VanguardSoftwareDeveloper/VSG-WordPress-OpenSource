@@ -3,6 +3,10 @@
  * Preparadas, NO ejecutadas ni interpretadas como evidencia P-C.
  * Futuro: node --test tests/risk/contract.test.mjs
  *
+ * P3 corte 3 (docs/48 §15): alineadas con OpenAPI 0.13.0-draft, esquema
+ * 1.1.0 y los escenarios POS R69-37…R69-50. P4 añade R69-51 y R69-52 para
+ * las pantallas (52 casos en total). Siguen sin ejecutarse.
+ *
  * Verifica la matriz independiente de expectativas, no prueba PHP/WP/SQL.
  */
 import test from 'node:test';
@@ -26,15 +30,24 @@ for (const [path, methods] of Object.entries(spec.paths)) {
   }
 }
 
-test('OpenAPI congelado para IMP-69: 69 REST / 66 rutas / 138 DTO, R8-18 página no REST', () => {
-  assert.equal(spec.info.version, '0.12.0-draft');
-  assert.equal(Object.keys(spec.paths).length, 66);
-  assert.equal(Object.keys(spec.components.schemas).length, 138);
-  assert.equal(operations.size, 69);
+test('OpenAPI vigente D-210: 82 REST / 78 rutas / 162 DTO, R8-18 página no REST', () => {
+  assert.equal(spec.info.version, '0.13.0-draft');
+  assert.equal(Object.keys(spec.paths).length, 78);
+  assert.equal(Object.keys(spec.components.schemas).length, 162);
+  assert.equal(operations.size, 82);
   assert.equal(operations.has('R8-18'), false);
   for (const id of ['R8-06', 'R8-07', 'R8-12', 'R8-14', 'R8-17',
-                    'R8-26', 'R8-30', 'R8-47', 'R8-50', 'R8-69', 'R8-70']) {
+                    'R8-26', 'R8-30', 'R8-47', 'R8-50', 'R8-69', 'R8-70',
+                    'R8-71', 'R8-72', 'R8-73', 'R8-76', 'R8-79',
+                    'R8-80', 'R8-81', 'R8-82', 'R8-83']) {
     assert.ok(operations.has(id), 'Missing real operation ' + id);
+  }
+  // Las 13 operaciones POS viven bajo /admin/pos: el POS no reutiliza
+  // ni amplía las rutas /admin/orders del ecommerce web.
+  for (const id of ['R8-71', 'R8-72', 'R8-73', 'R8-74', 'R8-75', 'R8-76',
+                    'R8-77', 'R8-78', 'R8-79', 'R8-80', 'R8-81', 'R8-82',
+                    'R8-83']) {
+    assert.match(operations.get(id).path, /^\/admin\/pos\//, id + ': ruta POS inesperada');
   }
 });
 
@@ -42,7 +55,7 @@ test('Escenarios tienen IDs, entradas, resultados y evidencia verificables sin d
   assert.equal(scenarios.schema, 'perucommerce-imp69-scenarios-v1');
   assert.equal(scenarios.status, 'DESIGNED_NOT_EXECUTED');
   assert.equal(scenarios.source_contract, 'docs/openapi/peru-commerce-v1.openapi.draft.json');
-  assert.ok(scenarios.cases.length >= 30, 'Expected a representative, not exhaustive, risk matrix');
+  assert.ok(scenarios.cases.length >= 45, 'Expected a representative, not exhaustive, risk matrix');
   const ids = new Set();
   const modes = new Set(['unit', 'provider', 'integration', 'concurrent',
                          'environment', 'manual-ux', 'rest-denial']);
@@ -97,7 +110,7 @@ test('Datos ficticios y totales monetarios independientes de PHP', () => {
   assert.equal(fixtures.fictional, true);
   assert.match(fixtures.site.domain, /^https:\/\/example\.invalid$/);
   assert.equal(fixtures.external.is_real, false);
-  assert.equal(fixtures.site.schema_target, '1.0.2');
+  assert.equal(fixtures.site.schema_target, '1.1.0');
   assert.equal(fixtures.identities.idempotency_key.length, 36);
   const sellables = new Map(fixtures.sellables.map(s => [s.id, s]));
   assert.equal(sellables.size, fixtures.sellables.length);
@@ -114,6 +127,18 @@ test('Datos ficticios y totales monetarios independientes de PHP', () => {
   assert.equal(fixtures.carts.find(c => c.id === 'cash-physical').contact.email, null);
   assert.equal(fixtures.carts.find(c => c.id === 'mp-mixed-pickup').expected_digital_rights, 2);
   assert.ok(fixtures.sellables.find(s => s.kind === 'digital').file_ids.length > 1);
+  // POS (docs/48 §6, §7): R = T − (T mod 10) y ajuste 0..9, calculados
+  // aquí sin PHP; el total por debajo del mínimo no se puede cobrar.
+  const pos = fixtures.carts.find(c => c.id === 'pos-cash-rounding');
+  const total = BigInt(pos.expected_total_cents);
+  const due = BigInt(pos.expected_cash_due_cents);
+  assert.equal(pos.channel, 'pos');
+  assert.equal(due, total - (total % 10n));
+  assert.equal(BigInt(pos.expected_rounding_cents), total - due);
+  assert.ok(pos.expected_rounding_cents >= 0 && pos.expected_rounding_cents <= 9);
+  const low = fixtures.carts.find(c => c.id === 'pos-cash-below-minimum');
+  assert.ok(BigInt(low.expected_total_cents) < 10n);
+  assert.equal(low.expected_denial, 'cash_total_below_minimum');
   for (const ref of scenarios.cases.flatMap(c => c.fixtures)) {
     assert.ok(fixtures.carts.some(c => c.id === ref), 'Scenario references unknown cart ' + ref);
   }

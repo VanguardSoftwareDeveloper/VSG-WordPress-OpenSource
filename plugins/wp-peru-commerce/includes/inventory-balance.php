@@ -125,7 +125,53 @@ final class Inventory_Balance
     public static function publicAvailabilityWithin(
         Transaction_Context $tx, array $rows
     ): array {
+        [$untracked, $tracked] = self::classify($rows);
+        $reserved = self::reservedWithin($tx, $tracked);
         $available = [];
+        foreach ($untracked as $id => $_ignored) {
+            $available[$id] = true;
+        }
+        foreach ($tracked as $id => $onHand) {
+            $available[$id] = $onHand > $reserved[$id];
+        }
+        return $available;
+    }
+
+    /**
+     * Igual precondición que publicAvailabilityWithin (filas físicas ya
+     * bloqueadas IN SHARE MODE), con la cantidad exacta para el catálogo
+     * de caja R8-71. `null` significa SIN control de existencias, nunca
+     * «cero disponible»: quien lo muestre decide cómo representarlo.
+     *
+     * @param list<array<string,mixed>> $rows
+     * @return array<string,?int>
+     */
+    public static function availableUnitsWithin(
+        Transaction_Context $tx, array $rows
+    ): array {
+        [$untracked, $tracked] = self::classify($rows);
+        $reserved = self::reservedWithin($tx, $tracked);
+        $units = [];
+        foreach ($untracked as $id => $_ignored) {
+            $units[$id] = null;
+        }
+        foreach ($tracked as $id => $onHand) {
+            $units[$id] = $onHand - $reserved[$id];
+        }
+        return $units;
+    }
+
+    /**
+     * Separa las variantes físicas activas del lote en sin control de
+     * existencias y con existencias leídas. Un ID repetido o un
+     * track_stock que no es 0/1 es corrupción, no disponibilidad cero.
+     *
+     * @param list<array<string,mixed>> $rows
+     * @return array{0:array<string,true>,1:array<string,int>}
+     */
+    private static function classify(array $rows): array
+    {
+        $untracked = [];
         $tracked = [];
         foreach ($rows as $row) {
             if ('physical' !== ($row['kind'] ?? null)
@@ -133,22 +179,32 @@ final class Inventory_Balance
                 continue;
             }
             $id = Domain_Validation::sqlId((string) ($row['id'] ?? ''));
-            if (isset($available[$id])) {
+            if (isset($untracked[$id]) || isset($tracked[$id])) {
                 throw new Transaction_Failure('pc_inventory_invariant_invalid');
             }
             if ('0' === (string) ($row['track_stock'] ?? '')) {
-                $available[$id] = true;
+                $untracked[$id] = true;
             } elseif ('1' === (string) ($row['track_stock'] ?? '')) {
-                $available[$id] = false;
                 $tracked[$id] = self::units($row['stock_on_hand'] ?? null);
             } else {
                 throw new Transaction_Failure('pc_inventory_invariant_invalid');
             }
         }
+        return [$untracked, $tracked];
+    }
 
-        // Tres agregados por lote de 500 ID. Evita 3*N consultas cuando
-        // WordPress muestra muchas fichas con 100 variantes cada una.
-        $reserved = [];
+    /**
+     * Tres agregados por lote de 500 ID. Evita 3*N consultas cuando
+     * WordPress muestra muchas fichas con 100 variantes cada una.
+     * Devuelve una entrada por ID solicitado y falla si las reservas
+     * superan las existencias: no ocultar sobreventa/corrupción.
+     *
+     * @param array<string,int> $tracked
+     * @return array<string,int>
+     */
+    private static function reservedWithin(Transaction_Context $tx, array $tracked): array
+    {
+        $reserved = \array_map(static fn (int $_ignored): int => 0, $tracked);
         foreach (\array_chunk(\array_keys($tracked), 500) as $batch) {
             $marks = \implode(',', \array_fill(0, \count($batch), '%s'));
             $q = [
@@ -179,22 +235,21 @@ final class Inventory_Balance
             foreach ($q as [$sql, $table, $extra]) {
                 foreach ($tx->rows($sql, \array_merge([$table], $batch, $extra)) as $record) {
                     $id = Domain_Validation::sqlId((string) $record['sellable_id']);
-                    if (!\array_key_exists($id, $tracked)) {
+                    if (!\array_key_exists($id, $reserved)) {
                         throw new Transaction_Failure('pc_inventory_invariant_invalid');
                     }
                     $reserved[$id] = self::safeAdd(
-                        $reserved[$id] ?? 0, self::units($record['units'])
+                        $reserved[$id], self::units($record['units'])
                     );
                 }
             }
         }
         foreach ($tracked as $id => $onHand) {
-            if (($reserved[$id] ?? 0) > $onHand) {
+            if ($reserved[$id] > $onHand) {
                 throw new Transaction_Failure('pc_inventory_invariant_invalid');
             }
-            $available[$id] = $onHand > ($reserved[$id] ?? 0);
         }
-        return $available;
+        return $reserved;
     }
 
     public static function quantity(int $quantity): int

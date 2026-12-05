@@ -1,6 +1,6 @@
 # E-08 — Contratos REST, Angular, Mercado Pago, archivos y errores V1
 
-**PRECEDENCIA VIGENTE D-210 (27-11-2026):** el contrato vigente es OpenAPI **0.13.0-draft (82 REST/78 rutas/162 esquemas)**, con 83 entradas R8, 62 PER, 41 tablas declarativas y 210 decisiones; el POS V1 consta en [docs/48](48-CONTRATO-POS-V1-P2.md) como **DOCUMENTADO/NO IMPLEMENTADO**. Las cifras D-200/0.12.0-draft o anteriores de este archivo quedan como corte histórico; el código y las pruebas siguen alineados con 0.12.0-draft hasta P3.
+**PRECEDENCIA VIGENTE D-216 (27-11-2026):** el contrato vigente es OpenAPI **0.13.0-draft (82 REST/78 rutas/162 esquemas)**, con 83 entradas R8, 62 PER, 42 tablas declarativas (65 FK) y 216 decisiones; el POS V1 consta en [docs/48](48-CONTRATO-POS-V1-P2.md). **Estado P3 (04-12-2026):** sus 13 operaciones REST están **IMPLEMENTADAS Y REVISADAS ESTÁTICAMENTE, NO EJECUTADAS** (cortes 1–3; estado real en [docs/43](43-ESTADO-IMPLEMENTACION.md)). Las cifras D-200/0.12.0-draft o anteriores de este archivo quedan como corte histórico; el código PHP y las pruebas offline ya están alineados con 0.13.0-draft.
 
 **CORTE HISTÓRICO anterior a D-199:** OpenAPI principal **0.10.0-draft, 67 REST/64 rutas/134 esquemas**. Los conteos y tablas de 0.3/0.5/0.6 que describen cortes anteriores son antecedentes; el contrato vigente y las correcciones de este documento prevalecen. Ningún endpoint está implementado.
 

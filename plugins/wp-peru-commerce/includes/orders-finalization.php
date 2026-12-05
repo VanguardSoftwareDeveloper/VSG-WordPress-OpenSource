@@ -347,6 +347,7 @@ final class Orders_Finalization
             'logistics_non_delivery'=>['resolved'],
             'digital_access_dispute'=>['closed_access_maintained'],
             'mp_reconciliation'=>['closed_reassigned','closed_no_charge'],
+            'pos_return_after_delivery'=>['closed_returned'],
         ];
         $open=false;
         foreach($cases as $c){
@@ -413,7 +414,7 @@ final class Orders_Finalization
             }
             if($owed<0 || $owed>$original){return $blocked;}
             $paid=0;$initial=null;$initialAmount=null;$initialAttempt=null;
-            $refunded=0;$provider=(string)$order['payment_method'];
+            $refunded=0;$provider=(string)$order['payment_method'];$roundingSeen=false;
             foreach($events as $event){
                 $kind=(string)$event['kind'];
                 $amount=Money::fromSignedLedger((string)$event['amount_cents']);
@@ -445,6 +446,16 @@ final class Orders_Finalization
                         return $blocked;
                     }
                     $refunded=Money::addChecked($refunded,-$amount);
+                }elseif('cash_rounding'===$kind){
+                    // D-209/§6: a lo sumo un ajuste 1..9 en efectivo tras el
+                    // cobro inicial; completa el total exigible sin reembolsarse.
+                    if('cash'!==$provider || null===$initial || $roundingSeen
+                        || null!==$event['payment_attempt_id']
+                        || null!==$event['source_payment_event_id']
+                        || $amount<1 || $amount>9){
+                        return $blocked;
+                    }
+                    $roundingSeen=true;
                 }else{
                     // Chargeback/cargo tardío u otro evento sin conciliación
                     // completa nunca habilita O-07.

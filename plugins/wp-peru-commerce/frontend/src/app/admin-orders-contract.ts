@@ -94,7 +94,13 @@ export interface AdminOrder {
   lines: AdminOrderLine[];
   total_cents: MoneyCents;
   payment_indicator: string;
-  agreed_notices: OrderAgreedNotices;
+  /**
+   * D-202: un pedido POS no pacta avisos web, así que R8-21 omite el
+   * objeto. El panel lo explica en lugar de leer un campo ausente.
+   */
+  agreed_notices?: OrderAgreedNotices;
+  /** Ausente equivale a `web` en pedidos anteriores al esquema 1.1.0. */
+  channel?: 'web' | 'pos';
   contact_for_task?: TaskContact;
   delivery_snapshot?: string;
   operational_events?: OperationalEvent[];

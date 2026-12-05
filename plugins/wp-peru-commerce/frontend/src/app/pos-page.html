@@ -1,0 +1,104 @@
+<section class="pc-stack" aria-labelledby="pc-pos-title">
+  <h2 id="pc-pos-title">Caja presencial</h2>
+
+  @if (!online()) {
+    <p class="pc-alert" role="alert" aria-live="assertive">Sin conexión. El
+      POS no funciona fuera de línea: no vendas ni cobres hasta que vuelva,
+      y no anotes la venta aparte para repetirla después.</p>
+  }
+
+  @if (error()) {
+    <p class="pc-alert" role="alert" aria-live="assertive">{{ error() }}</p>
+  }
+
+  @if (canOperate() && !open()) {
+    <p class="pc-alert" role="status">No tienes una sesión de caja abierta.
+      Ábrela en «Caja» antes de cobrar: el servidor rechaza una venta sin
+      sesión propia abierta.</p>
+  }
+
+  @if (longSession()) {
+    <p class="pc-alert" role="status">Tu sesión de caja lleva más de 24 horas
+      abierta. Ciérrala con arqueo: una sesión de varios días vuelve el
+      descuadre imposible de explicar.</p>
+  }
+
+  @if (pendingDocuments() || documentsPending()) {
+    <p class="pc-alert" role="status">
+      @if (pendingDocuments()) {
+        Tu sesión tiene {{ pendingDocuments() }} pedido(s) sin comprobante
+        registrado.
+      } @else {
+        Hay comprobantes pendientes de registrar.
+      }
+      Regístralos en «Comprobantes»: PeruCommerce guarda su referencia, no
+      los emite.</p>
+  }
+
+  @if (open(); as current) {
+    <p class="pc-muted">Caja <strong>{{ current.register_code }}</strong> ·
+      fecha comercial {{ current.business_date }} · abierta
+      {{ current.opened_at }}</p>
+  }
+
+  <nav class="pc-actions" aria-label="Pantallas de la caja">
+    <button type="button" [attr.aria-pressed]="view() === 'sale'"
+      (click)="show('sale')" [disabled]="pending() || !canSell()">
+      Venta</button>
+    <button type="button" [attr.aria-pressed]="view() === 'session'"
+      (click)="show('session')" [disabled]="pending() || !canOperate()">
+      Caja</button>
+    <button type="button" [attr.aria-pressed]="view() === 'documents'"
+      (click)="show('documents')"
+      [disabled]="pending() || !canRecordDocuments()">
+      Comprobantes</button>
+    <button type="button" [attr.aria-pressed]="view() === 'returns'"
+      (click)="show('returns')" [disabled]="pending() || !canReturn()">
+      Devoluciones</button>
+    <button type="button" [attr.aria-pressed]="view() === 'review'"
+      (click)="show('review')" [disabled]="pending() || !canReview()">
+      Revisión de cajas</button>
+  </nav>
+
+  @if (canSell()) {
+    <section [hidden]="view() !== 'sale'" aria-label="Venta presencial">
+      <pc-pos-sale [employee]="employee()" [session]="open()"
+        (pendingChange)="salePending.set($event)"
+        (sessionStale)="refresh()"/>
+    </section>
+  }
+  @if (sessionVisited() && canOperate()) {
+    <section [hidden]="view() !== 'session'" aria-label="Sesión de caja">
+      <pc-pos-session [employee]="employee()" [session]="session()"
+        (pendingChange)="sessionPending.set($event)"
+        (sessionChange)="refresh()"/>
+    </section>
+  }
+  @if (documentsVisited() && canRecordDocuments()) {
+    <section [hidden]="view() !== 'documents'"
+      aria-label="Comprobantes emitidos fuera">
+      <pc-pos-documents [employee]="employee()"
+        (pendingChange)="documentsBusy.set($event)"
+        (hasPending)="documentsPending.set($event)"/>
+    </section>
+  }
+  @if (returnsVisited() && canReturn()) {
+    <section [hidden]="view() !== 'returns'" aria-label="Devolución presencial">
+      <pc-pos-returns [employee]="employee()" [session]="open()"
+        (pendingChange)="returnsPending.set($event)"
+        (recorded)="refresh()"/>
+    </section>
+  }
+  @if (reviewVisited() && canReview()) {
+    <section [hidden]="view() !== 'review'" aria-label="Revisión de cajas">
+      <pc-pos-review [employee]="employee()"
+        (pendingChange)="reviewPending.set($event)"/>
+    </section>
+  }
+
+  <div class="pc-actions">
+    <button type="button" class="pc-secondary" (click)="refresh()"
+      [disabled]="loading() || pending() || !canOperate()">
+      {{ loading() ? 'Comprobando…' : 'Comprobar mi caja' }}</button>
+  </div>
+</section>

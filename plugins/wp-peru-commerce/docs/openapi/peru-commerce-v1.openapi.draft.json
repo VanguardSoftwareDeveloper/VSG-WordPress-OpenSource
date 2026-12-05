@@ -10019,7 +10019,7 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "x-contract-status": "APPROVED_NOT_IMPLEMENTED",
+        "x-contract-status": "IMPLEMENTED_STATIC_REVIEW_NOT_EXECUTED",
         "x-authz": {
           "actor": "staff",
           "rolesAllowed": [
@@ -10158,7 +10158,7 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "x-contract-status": "APPROVED_NOT_IMPLEMENTED",
+        "x-contract-status": "IMPLEMENTED_STATIC_REVIEW_NOT_EXECUTED",
         "x-authz": {
           "actor": "staff",
           "rolesAllowed": [
@@ -10323,7 +10323,7 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "x-contract-status": "APPROVED_NOT_IMPLEMENTED",
+        "x-contract-status": "IMPLEMENTED_STATIC_REVIEW_NOT_EXECUTED",
         "x-authz": {
           "actor": "staff",
           "rolesAllowed": [
@@ -10518,7 +10518,7 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "x-contract-status": "APPROVED_NOT_IMPLEMENTED",
+        "x-contract-status": "IMPLEMENTED_STATIC_REVIEW_NOT_EXECUTED",
         "x-authz": {
           "actor": "admin_only",
           "rolesAllowed": [
@@ -10646,7 +10646,7 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "x-contract-status": "APPROVED_NOT_IMPLEMENTED",
+        "x-contract-status": "IMPLEMENTED_STATIC_REVIEW_NOT_EXECUTED",
         "x-authz": {
           "actor": "staff",
           "rolesAllowed": [
@@ -10785,7 +10785,7 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "x-contract-status": "APPROVED_NOT_IMPLEMENTED",
+        "x-contract-status": "IMPLEMENTED_STATIC_REVIEW_NOT_EXECUTED",
         "x-authz": {
           "actor": "admin_only",
           "rolesAllowed": [
@@ -10940,7 +10940,7 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "x-contract-status": "APPROVED_NOT_IMPLEMENTED",
+        "x-contract-status": "IMPLEMENTED_STATIC_REVIEW_NOT_EXECUTED",
         "x-authz": {
           "actor": "admin_only",
           "rolesAllowed": [
@@ -11102,7 +11102,7 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "x-contract-status": "APPROVED_NOT_IMPLEMENTED",
+        "x-contract-status": "IMPLEMENTED_STATIC_REVIEW_NOT_EXECUTED",
         "x-authz": {
           "actor": "staff",
           "rolesAllowed": [
@@ -11265,7 +11265,7 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "x-contract-status": "APPROVED_NOT_IMPLEMENTED",
+        "x-contract-status": "IMPLEMENTED_STATIC_REVIEW_NOT_EXECUTED",
         "x-authz": {
           "actor": "admin_only",
           "rolesAllowed": [
@@ -11427,7 +11427,7 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "x-contract-status": "APPROVED_NOT_IMPLEMENTED",
+        "x-contract-status": "IMPLEMENTED_STATIC_REVIEW_NOT_EXECUTED",
         "x-authz": {
           "actor": "staff",
           "rolesAllowed": [
@@ -11577,7 +11577,7 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "x-contract-status": "APPROVED_NOT_IMPLEMENTED",
+        "x-contract-status": "IMPLEMENTED_STATIC_REVIEW_NOT_EXECUTED",
         "x-authz": {
           "actor": "staff",
           "rolesAllowed": [
@@ -11737,7 +11737,7 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "x-contract-status": "APPROVED_NOT_IMPLEMENTED",
+        "x-contract-status": "IMPLEMENTED_STATIC_REVIEW_NOT_EXECUTED",
         "x-authz": {
           "actor": "staff",
           "rolesAllowed": [
@@ -11894,7 +11894,7 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "x-contract-status": "APPROVED_NOT_IMPLEMENTED",
+        "x-contract-status": "IMPLEMENTED_STATIC_REVIEW_NOT_EXECUTED",
         "x-authz": {
           "actor": "admin_only",
           "rolesAllowed": [
@@ -13613,7 +13613,8 @@
             "description": "Solo A con orders_read y capability de cada caso; OMITIR para O. Casos MP sin pedido van en R8-29."
           },
           "agreed_notices": {
-            "$ref": "#/components/schemas/OrderAgreedNotices"
+            "$ref": "#/components/schemas/OrderAgreedNotices",
+            "description": "D-210/§3: presente en todo pedido web; ausente en pedidos POS, que no aceptan avisos web (policy_version_id y privacy_version_id nulos)."
           },
           "case_detail": {
             "$ref": "#/components/schemas/AdminCaseDetail",
@@ -13635,8 +13636,7 @@
           "row_version",
           "lines",
           "total_cents",
-          "payment_indicator",
-          "agreed_notices"
+          "payment_indicator"
         ],
         "additionalProperties": false,
         "description": "Proyección común A/O filtrada en backend: contacto/estados mínimos para operador. Las propiedades financial_movements y external_documents se OMITEN completamente para O y para administradores sin la capability/finalidad correspondiente; las operaciones financieras usan el id de movimiento recuperable, no un ID inventado. lines tiene row_version de línea. digital_rights, cases, finanzas y documentos se omiten para O aun compartiendo schema. agreed_notices obtiene versiones históricas del pedido para A/O con lectura legítima; no textos de settings actuales. case_detail solo para A tras case_id y control por expediente; cases sigue listado mínimo."
@@ -13687,7 +13687,8 @@
             "$ref": "#/components/schemas/SqlId"
           },
           "evidence": {
-            "$ref": "#/components/schemas/EvidenceRef"
+            "$ref": "#/components/schemas/EvidenceRef",
+            "description": "R8-22: referencia documental sin URL («://» se rechaza) (includes/physical-fulfillment.php)."
           },
           "idempotency_key": {
             "type": "string",
@@ -13888,11 +13889,17 @@
           },
           "external_reference": {
             "type": "string",
+            "minLength": 8,
             "maxLength": 200,
-            "minLength": 1
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "description": "R8-27: referencia opaca del proveedor externo (includes/external-refunds.php)."
           },
           "evidence": {
-            "$ref": "#/components/schemas/EvidenceRef"
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 500,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "description": "R8-27: constancia inequívoca, no URL ni relato libre (includes/external-refunds.php)."
           },
           "expected_version": {
             "$ref": "#/components/schemas/SqlId"
@@ -14904,7 +14911,11 @@
             "minLength": 1
           },
           "evidence": {
-            "$ref": "#/components/schemas/EvidenceRef"
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "R8-42: referencia privada de una evidencia ya registrada en el mismo expediente (includes/complaint-admin.php)."
           },
           "expected_version": {
             "$ref": "#/components/schemas/SqlId"
@@ -15007,7 +15018,11 @@
             "minLength": 1
           },
           "evidence": {
-            "$ref": "#/components/schemas/EvidenceRef"
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "R8-44: referencia de una evidencia del manifiesto del expediente; una que no exista responde 404 (includes/privacy-evidence.php)."
           },
           "expected_version": {
             "$ref": "#/components/schemas/SqlId"
@@ -18021,32 +18036,34 @@
           "name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200
+            "maxLength": 240
           },
           "sku": {
             "type": "string",
-            "maxLength": 64
+            "maxLength": 100
           },
           "variant_label": {
             "type": "string",
-            "maxLength": 120
+            "maxLength": 180
           },
           "price_cents": {
             "$ref": "#/components/schemas/MoneyCents"
           },
+          "track_stock": {
+            "type": "boolean"
+          },
           "available_units": {
-            "type": "integer",
-            "minimum": 0
+            "$ref": "#/components/schemas/UnitsCount"
           }
         },
         "required": [
           "sellable_id",
           "name",
           "price_cents",
-          "available_units"
+          "track_stock"
         ],
         "additionalProperties": false,
-        "description": "Solo productos físicos y variantes publicadas (D-205: sin digitales, servicios ni citas). Precio y disponibilidad informativos; el servidor recalcula al cobrar."
+        "description": "Solo productos físicos y variantes publicadas (D-205: sin digitales, servicios ni citas). Nombre y etiqueta conservan los límites del catálogo (240 y 180) y el SKU los 100 caracteres que acepta el parámetro q de R8-71: nunca se recortan ni se omiten. `track_stock` falso significa SIN control de existencias y `available_units` se omite: no hay cantidad que mostrar y R8-72 la vende sin tope. `track_stock` verdadero lleva siempre `available_units`, donde 0 es AGOTADO y R8-72 la rechaza con 409 pc_conflict. Un 0 nunca significa «sin control». Precio y disponibilidad son informativos y topan la cantidad; el servidor recalcula al cobrar bajo la fila ancla bloqueada."
       },
       "PosCatalogPage": {
         "type": "object",
@@ -18977,7 +18994,11 @@
             "$ref": "#/components/schemas/TextReason"
           },
           "evidence": {
-            "$ref": "#/components/schemas/EvidenceRef"
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 500,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "description": "R8-83: constancia inequívoca de la devolución presencial, no URL (includes/pos-returns.php)."
           },
           "expected_version": {
             "$ref": "#/components/schemas/SqlId"

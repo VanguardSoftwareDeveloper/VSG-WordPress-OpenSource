@@ -821,6 +821,461 @@
         423,
         503
       ]
+    },
+    {
+      "id": "R69-37",
+      "area": "money",
+      "kind": "unit",
+      "operations": [
+        "R8-72"
+      ],
+      "fixtures": [
+        "pos-cash-rounding"
+      ],
+      "setup": "Carrito presencial de dos unidades a 617 céntimos; total exigible T = 1234 (docs/48 §7).",
+      "action": "Calcular en servidor el cobro en efectivo R = T − (T mod 10) y su ajuste, sin usar coma flotante.",
+      "expected": [
+        "R = 1230 y ajuste 4; con T = 1230 el ajuste es 0 y no se escribe evento de redondeo.",
+        "Nunca se redondea hacia arriba: el ajuste pertenece a 0..9 y jamás reduce lo cobrado.",
+        "initial_charge + cash_rounding = 1234 y tendered − change = 1230 en toda venta."
+      ],
+      "observe": "Los tres importes del resultado y las filas reales de pc_payment_events, no la cadena mostrada.",
+      "criteria": [
+        "A-211",
+        "A-212"
+      ],
+      "expected_status": [
+        201
+      ]
+    },
+    {
+      "id": "R69-38",
+      "area": "money",
+      "kind": "integration",
+      "operations": [
+        "R8-72"
+      ],
+      "fixtures": [
+        "pos-cash-rounding"
+      ],
+      "setup": "Sesión de caja abierta por la propia persona, POS habilitado y stock suficiente de la variante física.",
+      "action": "Confirmar la venta en efectivo e inyectar después un fallo en cada paso de la misma transacción.",
+      "expected": [
+        "Un solo COMMIT deja pedido de canal pos FINALIZADO, líneas ENTREGADO y salida de stock.",
+        "El mismo COMMIT registra initial_charge por R, el ajuste si procede y el movimiento sale_cash.",
+        "Cualquier fallo inyectado no deja pedido, stock, evento financiero ni movimiento de sesión."
+      ],
+      "observe": "Filas de pc_orders, pc_order_lines, pc_stock_movements, pc_payment_events y pc_cash_session_movements tras COMMIT y tras ROLLBACK.",
+      "criteria": [
+        "A-206",
+        "A-207"
+      ],
+      "expected_status": [
+        201
+      ]
+    },
+    {
+      "id": "R69-39",
+      "area": "idempotency",
+      "kind": "integration",
+      "operations": [
+        "R8-72"
+      ],
+      "fixtures": [
+        "pos-cash-rounding"
+      ],
+      "setup": "Venta POS ya confirmada con una clave de idempotencia durable de 16 a 128 caracteres.",
+      "action": "Repetir la petición con la misma clave y el mismo cuerpo, con la misma clave y otro cuerpo, y de nuevo tras cerrar la sesión o desactivar el POS.",
+      "expected": [
+        "La repetición exacta devuelve el pedido original sin crear un segundo pedido ni otro cobro.",
+        "La misma clave con un cuerpo distinto responde 409 sin escribir nada.",
+        "Tras cerrar la sesión o desactivar el POS la repetición sigue devolviendo el mismo pedido."
+      ],
+      "observe": "Fila de pc_idempotency, recuento de pedidos del día y ausencia de eventos financieros duplicados.",
+      "criteria": [
+        "A-208",
+        "A-235"
+      ],
+      "expected_status": [
+        201,
+        409
+      ]
+    },
+    {
+      "id": "R69-40",
+      "area": "inventory",
+      "kind": "concurrent",
+      "operations": [
+        "R8-72"
+      ],
+      "fixtures": [
+        "pos-cash-rounding"
+      ],
+      "setup": "Una única unidad disponible y dos sesiones de caja abiertas por personas distintas.",
+      "action": "Enviar las dos ventas en paralelo sobre la misma variante física.",
+      "expected": [
+        "Exactamente una venta confirma y la otra recibe 409 sin sobreventa.",
+        "El stock final no queda negativo y solo existe un movimiento de salida.",
+        "La venta rechazada no deja pedido, evento financiero ni movimiento de cajón."
+      ],
+      "observe": "stock_on_hand, pc_stock_movements y los dos códigos HTTP devueltos, no el orden de llegada.",
+      "criteria": [
+        "A-209"
+      ],
+      "expected_status": [
+        201,
+        409
+      ]
+    },
+    {
+      "id": "R69-41",
+      "area": "money",
+      "kind": "rest-denial",
+      "operations": [
+        "R8-72"
+      ],
+      "fixtures": [
+        "pos-cash-below-minimum"
+      ],
+      "setup": "Dos intentos de venta: uno con total exigible por debajo de 10 céntimos y otro con totales de cliente desfasados.",
+      "action": "Confirmar cada venta con los importes esperados que envía el cliente.",
+      "expected": [
+        "El total menor que 10 céntimos responde 422 con reason cash_total_below_minimum y no escribe nada.",
+        "Un total, un redondeo o un pagadero distintos de los del servidor responden 409 pc_quote_changed.",
+        "Toda respuesta 409, 422 o 423 de causa POS incluye data.details.reason del catálogo de docs/48 §11."
+      ],
+      "observe": "Cuerpo del error con su reason y ausencia de filas nuevas en pedidos, stock, dinero y sesión.",
+      "criteria": [
+        "A-210",
+        "A-233",
+        "A-240"
+      ],
+      "expected_status": [
+        409,
+        422
+      ]
+    },
+    {
+      "id": "R69-42",
+      "area": "permissions",
+      "kind": "rest-denial",
+      "operations": [
+        "R8-71",
+        "R8-74",
+        "R8-75",
+        "R8-77",
+        "R8-83"
+      ],
+      "fixtures": [],
+      "setup": "Operador O sin pos_sell, operador O con pos_sell y administrador A, todos con sesión WordPress y nonce válidos.",
+      "action": "Llamar al catálogo, la caja propia, los movimientos, la revisión de sesiones y la devolución con cada identidad.",
+      "expected": [
+        "O sin pos_sell recibe 403 en el catálogo, la venta y la constancia; A y O con la capacidad acceden.",
+        "O no obtiene esperado ni diferencia en su sesión ni en el cierre, por el arqueo ciego.",
+        "O recibe 403 en movimientos, listado, detalle, cierre forzado y devolución, reservados a A."
+      ],
+      "observe": "Código HTTP y claves presentes en cada cuerpo, comprobando que el servidor omite los importes reservados.",
+      "criteria": [
+        "A-204",
+        "A-205"
+      ],
+      "expected_status": [
+        403
+      ]
+    },
+    {
+      "id": "R69-43",
+      "area": "money",
+      "kind": "integration",
+      "operations": [
+        "R8-73",
+        "R8-75",
+        "R8-76",
+        "R8-79"
+      ],
+      "fixtures": [],
+      "setup": "Caja configurada en ajustes, fondo inicial declarado y ventas y movimientos de ingreso y retiro ya registrados.",
+      "action": "Abrir una segunda sesión para la misma caja y para la misma persona, registrar movimientos sin motivo, cerrar con conteo y forzar el cierre de una sesión ajena.",
+      "expected": [
+        "No puede haber dos sesiones abiertas para la misma caja ni dos para la misma persona: 409.",
+        "Esperado = fondo inicial + suma de movimientos; tras el cierre la diferencia ya no cambia.",
+        "pay_in y pay_out exigen motivo y solo los registra A; una venta posterior al cierre recibe 409 pos_session_closed.",
+        "El cierre forzado guarda motivo y actor y, sin conteo, deja la diferencia pendiente de revisión."
+      ],
+      "observe": "Filas de pc_cash_sessions y pc_cash_session_movements antes y después del cierre, con su auditoría.",
+      "criteria": [
+        "A-217",
+        "A-218",
+        "A-219",
+        "A-220",
+        "A-221"
+      ],
+      "expected_status": [
+        409
+      ]
+    },
+    {
+      "id": "R69-44",
+      "area": "inventory",
+      "kind": "integration",
+      "operations": [
+        "R8-83"
+      ],
+      "fixtures": [
+        "pos-cash-rounding"
+      ],
+      "setup": "Venta POS entregada del ejemplo de docs/48 §7 (T = 1234, R = 1230) con la sesión de caja todavía abierta.",
+      "action": "Registrar devoluciones sucesivas con unidades aptas, no aptas y de garantía externa, y una con reembolso 0.",
+      "expected": [
+        "La devolución total repone solo lo apto, escribe refund_cash por −F y deja neto 0 cuando F = R.",
+        "No repone unidades not_fit ni warranty_external y no supera las entregadas menos las ya devueltas.",
+        "El reembolso del cuerpo es la suma de las líneas y nunca excede el efectivo recibido menos los previos ni el ajuste de redondeo.",
+        "Dos devoluciones admiten 500 y luego 730; un tercer reembolso mayor que 0 se rechaza.",
+        "Con reembolso 0 se crea expediente y reingreso sin external_refund, sin refund_cash y sin nota de crédito pendiente.",
+        "Tras la devolución la línea sigue ENTREGADO, el pedido sigue FINALIZADO y, si F > 0, el expediente entra en la cola."
+      ],
+      "observe": "pc_cases, pc_pos_return_lines, pc_stock_movements, pc_payment_events y la cola de documentos pendientes.",
+      "criteria": [
+        "A-222",
+        "A-223",
+        "A-224",
+        "A-225",
+        "A-234",
+        "A-238"
+      ],
+      "expected_status": [
+        201,
+        422
+      ]
+    },
+    {
+      "id": "R69-45",
+      "area": "legal",
+      "kind": "integration",
+      "operations": [
+        "R8-80",
+        "R8-81",
+        "R8-82"
+      ],
+      "fixtures": [
+        "pos-cash-rounding"
+      ],
+      "setup": "Venta POS sin comprobante registrado y expediente de devolución con reembolso mayor que 0.",
+      "action": "Consultar la cola, registrar la boleta y la nota de crédito como A y como O, y leer la constancia de la operación.",
+      "expected": [
+        "El pedido aparece en la cola hasta registrar su comprobante de venta emitido fuera del plugin.",
+        "Un total distinto de T, un redondeo fuera de los valores admitidos o un pagadero incoherente se rechazan.",
+        "O no registra nota de crédito; A sí, solo con un expediente de devolución del mismo pedido y pagadero igual al reembolso.",
+        "Ninguna respuesta, auditoría ni registro guarda el número de documento del adquirente.",
+        "La constancia muestra la leyenda, no se titula boleta, factura ni ticket y no desglosa IGV."
+      ],
+      "observe": "pc_external_documents, la auditoría de la operación y el cuerpo íntegro de la constancia.",
+      "criteria": [
+        "A-227",
+        "A-228",
+        "A-229",
+        "A-231"
+      ],
+      "expected_status": [
+        403,
+        422
+      ]
+    },
+    {
+      "id": "R69-46",
+      "area": "migration",
+      "kind": "environment",
+      "operations": [
+        "R8-71",
+        "R8-74",
+        "R8-46"
+      ],
+      "fixtures": [],
+      "setup": "Instalación con esquema 1.0.2, puertas de seguridad sin acreditar y, después, migración a 1.1.0 con una sesión de caja abierta.",
+      "action": "Llamar a las rutas POS antes de migrar, con pos.enabled falso y, por último, desactivar el POS o retirar la caja en ajustes.",
+      "expected": [
+        "Con una puerta cerrada o el esquema anterior a 1.1.0 las rutas POS responden 423 pc_module_not_ready sin efectos.",
+        "Con pos.enabled falso el catálogo, la venta, la apertura y los movimientos responden 423 pos_disabled.",
+        "Con pos.enabled falso la consulta de la propia sesión, el cierre y las rutas de regularización siguen disponibles.",
+        "Desactivar el POS o retirar una caja con sesión abierta responde 409 con reason pos_sessions_open.",
+        "La migración 1.1.0 verifica 42 tablas y 65 FK antes de registrar schema_version y los pedidos web previos cumplen el CHECK nuevo."
+      ],
+      "observe": "Cuerpo de cada 423 y 409 con su reason, pc_migrations y el inventario físico del inspector de esquema.",
+      "criteria": [
+        "A-203",
+        "A-236",
+        "A-237",
+        "A-241"
+      ],
+      "expected_status": [
+        200,
+        409,
+        423
+      ]
+    },
+    {
+      "id": "R69-47",
+      "area": "money",
+      "kind": "integration",
+      "operations": [
+        "R8-24",
+        "R8-25",
+        "R8-27"
+      ],
+      "fixtures": [
+        "cash-physical"
+      ],
+      "setup": "Pedido web contraentrega pendiente de cobro y un pedido POS ya finalizado, con sesiones de caja de dos personas.",
+      "action": "Cobrar el pedido web con importe exacto y con floor10 más ajuste, con y sin cash_session_id, con la sesión de otra persona y con una cerrada; después corregir y devolver sobre el pedido POS.",
+      "expected": [
+        "El cobro web acepta el importe exacto o floor10 con su ajuste; cualquier otra combinación responde 409.",
+        "Sin cash_session_id no se crea movimiento de cajón aunque quien cobra tenga una sesión abierta.",
+        "Con la sesión de otra persona o una sesión cerrada el cobro y la devolución se rechazan.",
+        "Los cobros de Mercado Pago y el ajuste de redondeo nunca generan movimientos de sesión.",
+        "La corrección y la devolución externa rechazan pedidos POS con 422 y reason web_channel_required."
+      ],
+      "observe": "pc_payment_events y pc_cash_session_movements del pedido web y del pedido POS, con sus reason.",
+      "criteria": [
+        "A-213",
+        "A-214",
+        "A-215",
+        "A-216",
+        "A-226"
+      ],
+      "expected_status": [
+        200,
+        409,
+        422
+      ]
+    },
+    {
+      "id": "R69-48",
+      "area": "orders",
+      "kind": "integration",
+      "operations": [
+        "R8-20",
+        "R8-21"
+      ],
+      "fixtures": [
+        "cash-physical",
+        "mp-mixed-pickup"
+      ],
+      "setup": "Pedidos web creados antes y después de habilitar el POS, con aceptación de política y privacidad registrada.",
+      "action": "Confirmar un pedido web, listarlo filtrando por canal y leer su detalle con el POS activo.",
+      "expected": [
+        "Los pedidos web conservan la aceptación de política y privacidad y el contacto exigible sin cambios.",
+        "El seguimiento del invitado sigue funcionando igual que antes del POS.",
+        "El canal se deriva de pos_session_id: los pedidos web se listan como web y los presenciales como pos."
+      ],
+      "observe": "Campos del detalle del pedido web, el filtro de canal del listado y la ausencia de columnas de canal almacenadas.",
+      "criteria": [
+        "A-230"
+      ],
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "id": "R69-49",
+      "area": "ux",
+      "kind": "manual-ux",
+      "operations": [
+        "R8-71",
+        "R8-72",
+        "R8-76"
+      ],
+      "fixtures": [],
+      "setup": "Pantallas POS del panel en composición móvil y de escritorio, con lector de pantalla y navegación solo por teclado.",
+      "action": "Buscar un producto, cobrar, cerrar la caja y provocar un error sin usar el ratón.",
+      "expected": [
+        "El POS se opera completo con teclado, con foco visible y orden de tabulación coherente.",
+        "Cada resultado y cada error se anuncian al lector de pantalla, no solo con color.",
+        "Los controles táctiles independientes miden al menos 44 × 44 px CSS y se cumple WCAG 2.2 AA."
+      ],
+      "observe": "Recorrido manual con teclado y lector de pantalla, con capturas; la maqueta Figma no acredita cumplimiento.",
+      "criteria": [
+        "A-232"
+      ],
+      "expected_status": []
+    },
+    {
+      "id": "R69-50",
+      "area": "idempotency",
+      "kind": "concurrent",
+      "operations": [
+        "R8-46",
+        "R8-73"
+      ],
+      "fixtures": [],
+      "setup": "Ajustes con el POS habilitado y una caja configurada, sin sesiones abiertas al iniciar.",
+      "action": "Enviar en paralelo la desactivación del POS en ajustes y la apertura de una sesión de caja para esa misma caja.",
+      "expected": [
+        "Las dos peticiones se serializan por la fila de ajustes bloqueada FOR UPDATE.",
+        "Nunca queda una sesión abierta con el POS desactivado ni una caja retirada con sesión viva.",
+        "La petición perdedora responde 409 con su reason y no deja escritura parcial."
+      ],
+      "observe": "Orden real de los dos COMMIT, estado final de ajustes y de pc_cash_sessions, y los dos códigos HTTP.",
+      "criteria": [
+        "A-239"
+      ],
+      "expected_status": [
+        409
+      ]
+    },
+    {
+      "id": "R69-51",
+      "area": "inventory",
+      "kind": "manual-ux",
+      "operations": [
+        "R8-71",
+        "R8-72"
+      ],
+      "fixtures": [],
+      "setup": "Catálogo con tres productos físicos publicados: uno sin control de existencias, uno con una sola unidad disponible y uno con cero unidades, y una sesión de caja abierta del propio operador.",
+      "action": "Buscar los tres en la pantalla de venta, intentar agregarlos, subir la cantidad al máximo que permita cada uno y cobrar.",
+      "expected": [
+        "El producto sin control de existencias no muestra cantidad ni «agotado» y se vende sin tope del catálogo.",
+        "El producto con una unidad se agrega con tope 1 y la caja no permite escribir 2.",
+        "El producto con cero unidades no se puede agregar y se anuncia como agotado.",
+        "Si la disponibilidad cambia entre la búsqueda y el cobro, R8-72 responde 409 sin sobreventa ni escritura parcial."
+      ],
+      "observe": "Los tres DTO servidos por R8-71 (presencia de available_units y valor de track_stock), el tope que aplica la pantalla a cada línea y el código HTTP del cobro.",
+      "criteria": [
+        "A-209",
+        "A-232"
+      ],
+      "expected_status": [
+        409
+      ]
+    },
+    {
+      "id": "R69-52",
+      "area": "ux",
+      "kind": "manual-ux",
+      "operations": [
+        "R8-72",
+        "R8-82"
+      ],
+      "fixtures": [],
+      "setup": "Venta presencial con carrito listo, sesión de caja abierta y un turno lo bastante largo para que el nonce REST de WordPress caduque antes de cobrar.",
+      "action": "Pulsar «Cobrar» con el nonce caducado y, en un segundo intento, interrumpir la respuesta para provocar un resultado incierto; después reintentar con la misma clave y reimprimir con R8-82.",
+      "expected": [
+        "El 403 por nonce caducado se renueva una sola vez y el cobro continúa con la MISMA clave de idempotencia.",
+        "El resultado incierto congela el cuerpo y la clave: la pantalla no ofrece cobrar de nuevo ni editar el carrito.",
+        "El reintento con la misma clave devuelve el mismo pedido y nunca crea una segunda venta.",
+        "Un fallo de impresión no repite la venta: la constancia se vuelve a leer con R8-82 y mantiene su leyenda."
+      ],
+      "observe": "Las claves de idempotencia enviadas en cada intento, el número de pedidos creados, el valor del encabezado X-WP-Nonce en cada petición y el contenido impreso de la constancia.",
+      "criteria": [
+        "A-208",
+        "A-231",
+        "A-232",
+        "A-235"
+      ],
+      "expected_status": [
+        409,
+        503
+      ]
     }
   ]
 }

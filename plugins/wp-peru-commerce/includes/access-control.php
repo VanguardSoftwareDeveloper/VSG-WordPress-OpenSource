@@ -357,6 +357,38 @@ final class Access_Control
                         && true === ($proof['withdrawal_reverified'] ?? false),
                     default => false,
                 };
+
+            // POS V1 (docs/48 §4, §11; D-215/D-216). Cada flag procede de
+            // una lectura o un lock del recurso real en el guard; ninguno
+            // viaja en el cuerpo REST. Las capacidades de `all` ya se
+            // comprobaron antes: aquí solo el alcance y lo que depende del rol.
+            case 'R8-72': // Vender únicamente en la PROPIA caja abierta.
+                return true === ($proof['pos_own_open_session'] ?? false);
+
+            case 'R8-73': // La sesión queda a nombre de quien la abre.
+                return true === ($proof['pos_self_open'] ?? false);
+
+            case 'R8-74': // Solo la sesión propia, nunca la de otra persona.
+                return true === ($proof['pos_self_scope'] ?? false);
+
+            case 'R8-76': // Arqueo de la propia sesión; la ajena es R8-79.
+                // `expected_cents`/`difference_cents` dependen de
+                // `cash_session_review` y los filtra la vista del cierre.
+                return true === ($proof['pos_own_open_session'] ?? false);
+
+            case 'R8-80': // Cola de comprobantes: O solo sus propias sesiones.
+                return true === ($proof['pos_queue_scope_verified'] ?? false);
+
+            case 'R8-81': // La nota de crédito exige reembolso externo (V1: A).
+                return true === ($proof['pos_document_scope_verified'] ?? false)
+                    && (true !== ($proof['pos_credit_note'] ?? false)
+                        || ('A' === $role
+                            && \current_user_can('perucommerce_refunds_record_external')));
+
+            case 'R8-82': // O la constancia de su sesión; A la de todas.
+                return true === ($proof['pos_order_verified'] ?? false)
+                    && ('A' === $role
+                        || true === ($proof['pos_own_session'] ?? false));
         }
         return true;
     }

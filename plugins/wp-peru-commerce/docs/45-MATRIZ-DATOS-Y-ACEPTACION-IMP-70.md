@@ -1,12 +1,14 @@
-# IMP-70 — Trazabilidad PER, tablas/DB-A y criterios A-01…A-202
+# IMP-70 — Trazabilidad PER, tablas/DB-A y criterios A-01…A-241
 
 **Corte: 2026-11-21, rama `main`.** Matriz de responsabilidades de **código fuente**; no prueba que WP, MySQL, archivos, MP, cookies o UX funcionen. Las especificaciones históricas de docs/08/23/24/38 conservan sus fechas; prevalecen OpenAPI 0.12, D-200 y el [registro de fases](43-ESTADO-IMPLEMENTACION.md).
 
-**Actualización contractual D-210 (27-11-2026):** desde este corte prevalecen OpenAPI `0.13.0-draft`, D-201…D-210 y [docs/48](48-CONTRATO-POS-V1-P2.md). Las cifras de esta matriz (56 PER, 39 tablas, A-01…A-202) describen la fuente IMP-70 y siguen como baseline histórico del ecommerce. El POS V1 agrega PER-57…PER-62, las tablas 40–41 y A-203…A-232, todos **DOCUMENTADOS/NO IMPLEMENTADOS** y sin responsable en fuente (sección 6).
+**Actualización contractual D-210 (27-11-2026):** desde este corte prevalecen OpenAPI `0.13.0-draft`, D-201…D-216 y [docs/48](48-CONTRATO-POS-V1-P2.md).
+
+**Actualización P3, cortes 2 y 3 (04-12-2026):** el POS V1 ya tiene fuente. Esta matriz cubre **62 PER, 42 tablas y A-01…A-241**: PER-57…PER-62 con capacidades registradas, las tablas 40–42 con DDL y los criterios A-203…A-241 con escenarios R69-37…R69-50. El estado es **IMPLEMENTADO Y REVISADO ESTÁTICAMENTE, NO EJECUTADO**: no hubo compilación, prueba, migración, empaquetado ni despliegue, y el frontend POS corresponde a P4 (sección 6).
 
 Se cotejaron referencias textuales con archivos realmente presentes (sin ejecutar PHP/SQL/Node). **No equivale a una auditoría exhaustiva de cada SQL o permiso interno**: son rutas de inspección delimitadas y escenarios pendientes, no casillas funcionales aprobadas. El mapa REST/consumidores está en [docs/44](44-TRAZABILIDAD-REST-IMP-70.md).
 
-## 1. Las 56 operaciones de permisos PER
+## 1. Las 62 operaciones de permisos PER
 
 | Permiso/alcance funcional | R8 / vía aprobada | Estado y responsable en fuente |
 | --- | --- | --- |
@@ -66,12 +68,18 @@ Se cotejaron referencias textuales con archivos realmente presentes (sin ejecuta
 | **PER-54** Solicitar reenvío de notificación transaccional | R8-10/11/12/39/40 | Alcance registrado en docs/24; controlador/es de R8 detallados en docs/44. Validación de rol y recurso pendiente P-C. |
 | **PER-55** Activar/desactivar módulos de pago/mapa/reclamaciones | R8-45/46 | Alcance registrado en docs/24; controlador/es de R8 detallados en docs/44. Validación de rol y recurso pendiente P-C. |
 | **PER-56** Gestionar cuenta y sesión propia WordPress | WordPress nativo / R8-19 | WORDPRESS NATIVO + R8-19: access-roles.php |
+| **PER-57** Vender en caja presencial y reimprimir la constancia | R8-71/72/82 | `includes/pos-catalog.php`, `includes/pos-sales.php`; capacidad `perucommerce_pos_sell` en access-roles.php. Validación de rol y recurso pendiente P-C. |
+| **PER-58** Operar la propia sesión de caja: abrir, consultar y cerrar con arqueo ciego | R8-73/74/76 | `includes/pos-sessions.php`, `includes/pos-cash-sessions.php`; capacidad `perucommerce_cash_session_operate`. Validación de rol y recurso pendiente P-C. |
+| **PER-59** Revisar sesiones de caja y forzar su cierre (solo A) | R8-77/78/79 | `includes/pos-sessions.php`; capacidad `perucommerce_cash_session_review`, no concedida a O. Validación de rol y recurso pendiente P-C. |
+| **PER-60** Registrar ingresos y retiros justificados de caja (solo A en V1) | R8-75 | `includes/pos-sessions.php`; capacidad `perucommerce_cash_movements_record`, no concedida a O. Validación de rol y recurso pendiente P-C. |
+| **PER-61** Registrar la referencia del comprobante emitido externamente para pedidos POS | R8-80/81 | `includes/external-documents.php`; capacidad `perucommerce_external_documents_record` y, para la nota de crédito, `perucommerce_refunds_record_external`. Validación de rol y recurso pendiente P-C. |
+| **PER-62** Registrar devolución o anulación presencial POS (solo A) | R8-83 | `includes/pos-returns.php`, `includes/inventory-reservations.php`, `includes/external-refunds.php`; exige `perucommerce_orders_read`, `perucommerce_refunds_record_external` y `perucommerce_stock_manage`. Validación de rol y recurso pendiente P-C. |
 
 **Exclusiones que no deben «corregirse» con nuevos endpoints:** PER-09 exportación comercial masiva D-188, PER-16 borrado destructivo vinculado, PER-36 refund API y PER-43 lectura de secretos. PER-42 finalización E-01 y PER-49/51/52/56 usan WordPress o efectos internos explícitos, no rutas inventadas. Para R8-30/64, las responsabilidades y autorizaciones están definidas por E-08 y OpenAPI aunque no haya PER dedicado. La proyección O/A y titular invitado son requisitos en cada ruta, no un permiso global.
 
-## 2. Persistencia: las 39 tablas declarativas
+## 2. Persistencia: las 42 tablas declarativas
 
-Cada nombre corresponde a `Schema::tableStatements` en `includes/schema.php` y a inspección física en `schema-inspector.php`; la segunda columna apunta al consumidor dominante, **no** a un único escritor exclusivo. `wp_options`, `wp_posts` y `wp_postmeta` son tablas WordPress adicionales del entorno, fuera de las 39 del plugin.
+Cada nombre corresponde a `Schema::tableStatements` en `includes/schema.php` y a inspección física en `schema-inspector.php`; la segunda columna apunta al consumidor dominante, **no** a un único escritor exclusivo. `wp_options`, `wp_posts` y `wp_postmeta` son tablas WordPress adicionales del entorno, fuera de las 42 del plugin. Las tablas 40–42 llegan con el esquema 1.1.0 (D-210, docs/48 §10) y su migración **no se ha ejecutado**.
 
 | Tabla | Consumidor/fuente para revisión | Propósito y validación residual |
 | --- | --- | --- |
@@ -114,6 +122,9 @@ Cada nombre corresponde a `Schema::tableStatements` en `includes/schema.php` y a
 | `pc_schedule_revisions` | `includes/agenda-repository.php` | recurso único y versión activa; PK/UQ/FK/CHECK, transacciones, retención y reglas de acceso pendientes P-C. |
 | `pc_case_events` | `includes/orders-cases.php` | historial de expediente y actor; PK/UQ/FK/CHECK, transacciones, retención y reglas de acceso pendientes P-C. |
 | `pc_digital_assignments` | `includes/digital-files.php` | slots/archivo activo por variante; PK/UQ/FK/CHECK, transacciones, retención y reglas de acceso pendientes P-C. |
+| `pc_cash_sessions` | `includes/pos-sessions.php` | sesión de caja, fondo, esperado y arqueo; PK/UQ/FK/CHECK, transacciones, retención y reglas de acceso pendientes P-C. |
+| `pc_cash_session_movements` | `includes/pos-cash-sessions.php` | movimientos inmutables del cajón; PK/UQ/FK/CHECK, transacciones, retención y reglas de acceso pendientes P-C. |
+| `pc_pos_return_lines` | `includes/pos-returns.php` | líneas devueltas por expediente POS, inmutables; PK/UQ/FK/CHECK, transacciones, retención y reglas de acceso pendientes P-C. |
 
 ## 3. Los 16 tratamientos de integridad DB-A
 
@@ -136,9 +147,9 @@ Cada nombre corresponde a `Schema::tableStatements` en `includes/schema.php` y a
 | **DB-A15** Whitelist en inbox/outbox/audit/idempotency; hash y referencia opaca, sin tokens, payload MP raw, dirección completa ni secretos. Adjuntos solo almacenamiento privado | `includes/queue-inbox.php`, `includes/queue-outbox.php`, `includes/event-journal.php` | R8-17/39/40: verificar SQL/invariantes verdaderas en motor, concurrencia/hosting cuando corresponda; sin prueba ejecutada. |
 | **DB-A16** Fechas de expiración de credenciales **separadas** de fechas de conservación legal/financiera. Holds 15m, OTP 10m/5 intentos, descarga 24h, seguimiento 90d según D ya aprobado | `includes/domain/business-time.php`, `includes/guest-challenges.php`, `includes/digital-download.php` | R8-10/11/13/14: verificar SQL/invariantes verdaderas en motor, concurrencia/hosting cuando corresponda; sin prueba ejecutada. |
 
-## 4. Índice de aceptación individual A-01…A-202 (no ejecutado)
+## 4. Índice de aceptación individual A-01…A-241 (no ejecutado)
 
-El criterio es el texto original de [docs/08](08-PLAN-Y-ACEPTACION.md); la tercera columna asigna una **responsabilidad de revisión por grupo** (no equivalencia funcional automática ni prueba suficiente). `R69-xx` significa que existe un escenario explícito en `tests/risk/scenarios.json`; `C70-A-xx` exige preparar la verificación particular en P-C con entrada/éxito/fallo/concurrencia que corresponda. Para requisitos normativos, de proveedor, hosting, Figma, privacidad y accesibilidad, se debe guardar además evidencia externa, no solo código.
+El criterio es el texto original de [docs/08](08-PLAN-Y-ACEPTACION.md) para A-01…A-202 y de [docs/48](48-CONTRATO-POS-V1-P2.md) §13 para A-203…A-241, definido **una sola vez** en cada documento; la tercera columna asigna una **responsabilidad de revisión por grupo** (no equivalencia funcional automática ni prueba suficiente). `R69-xx` significa que existe un escenario explícito en `tests/risk/scenarios.json`; `C70-A-xx` exige preparar la verificación particular en P-C con entrada/éxito/fallo/concurrencia que corresponda. Para requisitos normativos, de proveedor, hosting, Figma, privacidad y accesibilidad, se debe guardar además evidencia externa, no solo código.
 
 | Aceptación documental | Grupo / fuente principal a revisar | Caso/verificación pendiente |
 | --- | --- | --- |
@@ -344,22 +355,63 @@ El criterio es el texto original de [docs/08](08-PLAN-Y-ACEPTACION.md); la terce
 | **A-200** Operador y administrador trabajan con pedidos y expedientes repetitivos | UX móvil/escritorio y WCAG: frontend/src/app/checkout-page.ts, frontend/src/app/admin-page.ts, docs/10 (criterio) | R69-18, R69-25, R69-33, R69-36 (P-C, no ejecutado) |
 | **A-201** Uso móvil con teclado abierto, zoom/texto ampliado y acceso sin ratón/arrastre | UX móvil/escritorio y WCAG: frontend/src/app/checkout-page.ts, frontend/src/app/admin-page.ts, docs/10 (criterio) | R69-24, R69-31, R69-32, R69-33 (P-C, no ejecutado) |
 | **A-202** Codex entrega una pantalla comparada con Figma y docs/10 | UX móvil/escritorio y WCAG: frontend/src/app/checkout-page.ts, frontend/src/app/admin-page.ts, docs/10 (criterio) | C70-A-202 (P-C, no ejecutado) |
+| **A-203** Con una puerta de seguridad cerrada o el esquema anterior a 1.1.0, R8-71…R8-83 responden 423 `pc_module_not_ready` sin efectos | Puertas y autorización POS: module-gates.php, access-control.php, pos-controller.php | R69-46 (P-C, no ejecutado) |
+| **A-204** O sin `pos_sell` recibe 403 en R8-71/72/82; A y O con la capacidad acceden | Puertas y autorización POS: module-gates.php, access-control.php, pos-controller.php | R69-42 (P-C, no ejecutado) |
+| **A-205** O no ve esperado ni diferencia en R8-74/76 ni accede a R8-75/77/78/79/83 | Puertas y autorización POS: module-gates.php, access-control.php, pos-controller.php | R69-42 (P-C, no ejecutado) |
+| **A-206** Una venta en efectivo crea pedido `pos` FINALIZADO, líneas ENTREGADO, salida de stock, `initial_charge` y `sale_cash` en una transacción | Venta POS y dinero: pos-sales.php, cash-payments.php, financial-events.php | R69-38 (P-C, no ejecutado) |
+| **A-207** Un fallo inyectado en cualquier paso de R8-72 no deja pedido, stock, evento ni movimiento | Venta POS y dinero: pos-sales.php, cash-payments.php, financial-events.php | R69-38 (P-C, no ejecutado) |
+| **A-208** El reintento de R8-72 con la misma clave devuelve el mismo pedido; con otro cuerpo, 409 | Venta POS y dinero: pos-sales.php, cash-payments.php, financial-events.php | R69-39 (P-C, no ejecutado) |
+| **A-209** Dos cajas que compiten por la última unidad: una vende y la otra recibe 409 sin sobreventa | Venta POS y dinero: pos-sales.php, cash-payments.php, financial-events.php | R69-40 (P-C, no ejecutado) |
+| **A-210** Totales del cliente distintos de los del servidor devuelven 409 `pc_quote_changed` sin escribir | Venta POS y dinero: pos-sales.php, cash-payments.php, financial-events.php | R69-41 (P-C, no ejecutado) |
+| **A-211** Redondeo POS: T=1234 da R=1230 y ajuste 4; T=1230 da ajuste 0; nunca hay ajuste hacia arriba | Venta POS y dinero: pos-sales.php, cash-payments.php, financial-events.php | R69-37 (P-C, no ejecutado) |
+| **A-212** `initial_charge + cash_rounding = T` y `tendered − change = R` en toda venta | Venta POS y dinero: pos-sales.php, cash-payments.php, financial-events.php | R69-37 (P-C, no ejecutado) |
+| **A-213** R8-24 web acepta importe exacto o `floor10` con su ajuste; cualquier otra combinación da 409 `pc_conflict` | Efectivo web con caja: cash-payments.php, pos-cash-sessions.php | R69-47 (P-C, no ejecutado) |
+| **A-214** R8-24 sin `cash_session_id` no crea movimiento de cajón aunque el usuario tenga sesión abierta | Efectivo web con caja: cash-payments.php, pos-cash-sessions.php | R69-47 (P-C, no ejecutado) |
+| **A-215** R8-24 o R8-27 con la sesión de otra persona (O) o una sesión cerrada se rechazan | Efectivo web con caja: cash-payments.php, pos-cash-sessions.php | R69-47 (P-C, no ejecutado) |
+| **A-216** Los cobros de Mercado Pago y `cash_rounding` nunca generan movimientos de sesión | Efectivo web con caja: cash-payments.php, pos-cash-sessions.php | R69-47 (P-C, no ejecutado) |
+| **A-217** No pueden abrirse dos sesiones para la misma caja ni dos para la misma persona | Sesiones de caja y arqueo: pos-sessions.php, pos-cash-sessions.php | R69-43 (P-C, no ejecutado) |
+| **A-218** Esperado = fondo + Σ movimientos; tras el cierre, la diferencia no cambia | Sesiones de caja y arqueo: pos-sessions.php, pos-cash-sessions.php | R69-43 (P-C, no ejecutado) |
+| **A-219** Una venta posterior al cierre de su sesión recibe 409 `pc_conflict` (`reason = pos_session_closed`) | Sesiones de caja y arqueo: pos-sessions.php, pos-cash-sessions.php | R69-43 (P-C, no ejecutado) |
+| **A-220** El cierre forzado de A registra motivo y actor; sin conteo deja la diferencia pendiente | Sesiones de caja y arqueo: pos-sessions.php, pos-cash-sessions.php | R69-43 (P-C, no ejecutado) |
+| **A-221** `pay_in` y `pay_out` exigen motivo y solo los registra A | Sesiones de caja y arqueo: pos-sessions.php, pos-cash-sessions.php | R69-43 (P-C, no ejecutado) |
+| **A-222** R8-83 total en sesión abierta: stock repuesto de lo apto, `refund_cash` −F y neto 0 en la sesión cuando F = R | Devolución POS: pos-returns.php, inventory-reservations.php, external-refunds.php | R69-44 (P-C, no ejecutado) |
+| **A-223** R8-83 no repone unidades `not_fit` ni `warranty_external` y no supera las unidades entregadas menos las ya devueltas | Devolución POS: pos-returns.php, inventory-reservations.php, external-refunds.php | R69-44 (P-C, no ejecutado) |
+| **A-224** R8-83 no reembolsa más que el efectivo recibido menos reembolsos previos ni el ajuste `cash_rounding`; el reembolso del cuerpo es la suma de las líneas | Devolución POS: pos-returns.php, inventory-reservations.php, external-refunds.php | R69-44 (P-C, no ejecutado) |
+| **A-225** Tras R8-83 la línea sigue ENTREGADO, el pedido sigue FINALIZADO y, si F > 0, el expediente aparece en la cola de notas de crédito | Devolución POS: pos-returns.php, inventory-reservations.php, external-refunds.php | R69-44 (P-C, no ejecutado) |
+| **A-226** R8-25 y R8-27 rechazan pedidos POS (`pos_session_id` no nulo) con 422 (`reason = web_channel_required`) | Canal web exclusivo: cash-payments.php, external-refunds.php | R69-47 (P-C, no ejecutado) |
+| **A-227** Un pedido POS aparece en R8-80 hasta registrar su boleta; total ≠ T, redondeo fuera de {0, −(T−R)} o pagadero ≠ total + redondeo se rechazan | Comprobantes externos POS: external-documents.php | R69-45 (P-C, no ejecutado) |
+| **A-228** O no registra nota de crédito; A sí, solo con un expediente de devolución del mismo pedido con F > 0 y pagadero = F | Comprobantes externos POS: external-documents.php | R69-45 (P-C, no ejecutado) |
+| **A-229** Ninguna respuesta, auditoría ni registro guarda el número de documento del adquirente | Comprobantes externos POS: external-documents.php | R69-45 (P-C, no ejecutado) |
+| **A-230** Los pedidos `web` conservan aceptación de política y privacidad, contacto D-24 y seguimiento D-34 sin cambios | Regresión del ecommerce web: orders-read.php, checkout-coordinator.php, guest-order.php | R69-48 (P-C, no ejecutado) |
+| **A-231** La constancia muestra la leyenda, no usa boleta, factura ni ticket como título y no desglosa IGV | Constancia POS: pos-sales.php | R69-45 (P-C, no ejecutado) |
+| **A-232** El POS se opera completo con teclado, anuncia resultados y cumple 44 × 44 y WCAG 2.2 AA en las pantallas POS | UX POS: frontend Angular P4, docs/10, docs/11 | R69-49 (P-C, no ejecutado) |
+| **A-233** Una venta POS con T < 10 se rechaza con 422 (`reason = cash_total_below_minimum`) sin escribir nada | Venta POS, límites e idempotencia: pos-sales.php, idempotency.php | R69-41 (P-C, no ejecutado) |
+| **A-234** Un R8-83 con reembolso 0 crea expediente y reingreso, sin evento `external_refund`, sin `refund_cash` y sin nota de crédito pendiente | Venta POS, límites e idempotencia: pos-sales.php, idempotency.php | R69-44 (P-C, no ejecutado) |
+| **A-235** El reintento de R8-72 con la misma clave tras cerrar la sesión o desactivar el POS devuelve el mismo pedido sin crear otro | Venta POS, límites e idempotencia: pos-sales.php, idempotency.php | R69-39 (P-C, no ejecutado) |
+| **A-236** Con `pos.enabled` falso, R8-71/72/73/75 responden 423 (`reason = pos_disabled`); R8-74, R8-76…R8-83 siguen disponibles para cerrar y regularizar | Ajustes POS: settings-service.php, settings-validation.php, settings-store.php | R69-46 (P-C, no ejecutado) |
+| **A-237** R8-46 no desactiva el POS ni retira una caja con sesión abierta: 409 (`reason = pos_sessions_open`) | Ajustes POS: settings-service.php, settings-validation.php, settings-store.php | R69-46 (P-C, no ejecutado) |
+| **A-238** Dos devoluciones sucesivas del ejemplo de §7 (T = 1234, R = 1230) admiten 500 y luego 730; un tercer reembolso mayor que 0 se rechaza | Devolución POS acumulada: pos-returns.php, external-refunds.php | R69-44 (P-C, no ejecutado) |
+| **A-239** R8-46 y R8-73 concurrentes se serializan por la fila de ajustes: nunca queda una sesión abierta con el POS desactivado | Ajustes POS: settings-service.php, settings-validation.php, settings-store.php | R69-50 (P-C, no ejecutado) |
+| **A-240** Toda respuesta 409/422/423 de una causa POS incluye `data.details.reason` del catálogo de §11 | Errores públicos POS: rest-errors.php | R69-41 (P-C, no ejecutado) |
+| **A-241** La migración 1.1.0 deja 42 tablas y 65 FK verificadas antes de registrar `schema_version = 1.1.0`; los pedidos web previos cumplen el CHECK nuevo sin relleno | Migración 1.1.0: schema.php, schema-inspector.php, installer.php | R69-46 (P-C, no ejecutado) |
 
 ## 5. Brechas no cubiertas por conteos ni evidencia de compilación
 
-1. Los criterios A-01…A-202 están indexados **uno por uno**, pero esa trazabilidad de grupo no equivale a verificar 202 comportamientos: los tests ejecutados y evidencia externa de MP Perú/SQL/hosting/legales/UX no existen. Cerrar IMP-70 estáticamente no anticipa aceptación P-C/P-D.
+1. Los criterios A-01…A-241 están indexados **uno por uno**, pero esa trazabilidad de grupo no equivale a verificar 241 comportamientos: los tests ejecutados y evidencia externa de MP Perú/SQL/hosting/legales/UX no existen. Cerrar IMP-70 o los cortes de P3 estáticamente no anticipa aceptación P-C/P-D.
 2. **Actualización IMP-71:** R8-16 tiene ahora consumidor Angular en checkout-page.ts/html, con búsqueda y selección de distrito habilitado desde servidor. La tarifa no se acepta desde el navegador, y la validación real INEI/coverage sigue fail-closed y pendiente P-C (D-16/D-17, A-16/A-38/A-194/A-201).
 3. R8-58/59 requieren identidad original/reverificación y canal legítimo de entrega de enlace; no suplirlo con botones que conviertan un case_id en credencial. **Actualización IMP-71:** R8-60/61 cuentan ahora con consumidor Angular A por caso/derecho y versión; la apertura tipada de solicitud invitada para un derecho de pedido multiarchivo se enlazó mediante admin-post WP nativo protegido por nonce/capacidades A y el servicio existente Digital_Cases::openFromGuest, sin ampliar OpenAPI. La referencia opaca de decisión R8-61 se proyecta limitadamente por R8-21 para R8-60. Esta conexión es estática y requiere P-C de permisos/CSRF, replay, revocación y múltiples archivos; no afirmar flujo real probado. PER-20/42 no habilitan `set_status` genérico.
 4. P-C debe observar commits ambiguos, carreras de stock/agenda/descarga, holdings vencidos, reenvíos MP, acceso A/O/guest, datos legales, cookies/CSP, archivos/versiones, restauración/epoch y ausencia de secretos en JSON/outbox/logs.
 5. La compatibilidad y distribución finales requieren Node/PHP/SQL/WordPress/MP, derechos GPL y fuente correspondiente, comprobación de locks y SQL físico, navegador/WCAG, upgrade/restauración de una instalación de prueba y autorización específica. Nada fue ejecutado en esta fase.
 
-## 6. Addendum POS V1 (D-201…D-210, DOCUMENTADO/NO IMPLEMENTADO)
+## 6. Addendum POS V1 (D-201…D-216, IMPLEMENTADO Y REVISADO ESTÁTICAMENTE)
 
-Ningún elemento de esta sección tiene código, consumidor ni prueba. Los responsables previstos en P3 están en [docs/48](48-CONTRATO-POS-V1-P2.md) §15.
+Los elementos de esta sección ya tienen fuente; **ninguno tiene prueba ejecutada, compilación, migración aplicada ni consumidor Angular**. Los responsables previstos constan en [docs/48](48-CONTRATO-POS-V1-P2.md) §15 y el avance por corte en [docs/43](43-ESTADO-IMPLEMENTACION.md).
 
 | Elemento | Contrato | Estado en fuente |
 | --- | --- | --- |
-| **PER-57…PER-62** | [docs/15](15-MATRIZ-PERMISOS-Y-AUTORIZACIONES-V1.md) §6b, [docs/24](24-MATRIZ-REST-PERMISOS-DTO-P0-23-V1.md) y docs/48 §4 | Sin capacidades registradas en `includes/access-roles.php`; pendiente P3 |
-| **Tabla 40** `pc_cash_sessions` y **tabla 41** `pc_cash_session_movements` | [docs/23](23-MODELO-FISICO-DE-DATOS-E-INDICES-V1.md) addendum y docs/48 §10 | Sin DDL en `includes/schema.php`; la migración 1.0.2 → 1.1.0 es solo documental |
-| Columnas POS en tablas existentes | docs/48 §10 | Sin implementar |
-| **A-203…A-232** | docs/48 §14 | Criterios no ejecutados; sin escenarios en `tests/risk/scenarios.json` |
+| **PER-57…PER-62** | [docs/15](15-MATRIZ-PERMISOS-Y-AUTORIZACIONES-V1.md) §6b, [docs/24](24-MATRIZ-REST-PERMISOS-DTO-P0-23-V1.md) y docs/48 §4 | Cinco capacidades nuevas registradas y asignadas A/O en `includes/access-roles.php`; sección 1 de esta matriz |
+| **Tabla 40** `pc_cash_sessions`, **tabla 41** `pc_cash_session_movements` y **tabla 42** `pc_pos_return_lines` | [docs/23](23-MODELO-FISICO-DE-DATOS-E-INDICES-V1.md) addendum y docs/48 §10 | DDL en `includes/schema.php` (42 tablas) e inspección en `schema-inspector.php`; la migración 1.0.2 → 1.1.0 **no se ha ejecutado** |
+| Columnas POS en tablas existentes | docs/48 §10 | `pc_orders.pos_session_id`, el redondeo en `pc_payment_events` y el resto del addendum están en el DDL; sin migración ejecutada |
+| **A-203…A-241** | docs/48 §13 | Criterios indexados en la sección 4 con escenarios R69-37…R69-50 en `tests/risk/scenarios.json`; **ninguno ejecutado** |
+| Servicios y rutas R8-71…R8-83 | docs/48 §11 y §15 | `pos-catalog.php`, `pos-cash-sessions.php`, `pos-sessions.php`, `pos-sales.php`, `pos-returns.php`, `pos-controller.php` y `external-documents-controller.php` (R8-80/81); mapa en [docs/44](44-TRAZABILIDAD-REST-IMP-70.md) |
+| Frontend POS | docs/48 §15 | **Pendiente P4**: no hay pantallas POS en el workspace Angular; A-232 sigue sin evidencia |

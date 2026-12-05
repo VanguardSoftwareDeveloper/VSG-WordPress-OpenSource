@@ -1,0 +1,165 @@
+<section class="pc-panel" aria-labelledby="pc-pos-returns-title">
+  <h2 id="pc-pos-returns-title">Devolución presencial</h2>
+
+  @if (!canRecord()) {
+    <p class="pc-alert" role="status">Registrar devoluciones presenciales
+      requiere ser administrador con lectura de pedidos, reembolso externo y
+      gestión de stock.</p>
+  } @else {
+    <p class="pc-muted">Esto registra una devolución hecha en el local: el
+      plugin no ejecuta reembolsos por API. El redondeo del efectivo nunca se
+      reembolsa y el reembolso acumulado no supera el efectivo recibido por el
+      pedido.</p>
+
+    @if (notice()) { <p role="status" aria-live="polite">{{ notice() }}</p> }
+    @if (error()) {
+      <p class="pc-alert" role="alert" aria-live="assertive">{{ error() }}</p>
+    }
+
+    @if (uncertain()) {
+      <div class="pc-alert" role="alert">
+        <p><strong>Resultado incierto.</strong> La devolución puede estar
+          registrada. Repetirla con otra clave devolvería stock y dinero dos
+          veces.</p>
+        <div class="pc-actions">
+          <button type="button" (click)="retry()" [disabled]="busy()">
+            Reintentar con la misma clave</button>
+        </div>
+      </div>
+    }
+
+    <form class="pc-stack" (ngSubmit)="lookup()">
+      <label for="pc-pos-return-order">Identificador del pedido de caja
+        <input id="pc-pos-return-order" name="orderId" type="text"
+          inputmode="numeric" [(ngModel)]="orderId" [disabled]="blocked()">
+      </label>
+      <p class="pc-muted">Si el pedido es del canal web, el servidor lo
+        rechaza: esa devolución se gestiona desde Pedidos.</p>
+      <div class="pc-actions">
+        <button type="submit" class="pc-secondary" [disabled]="blocked()">
+          {{ loading() ? 'Buscando…' : 'Buscar pedido' }}</button>
+      </div>
+    </form>
+
+    @if (order(); as current) {
+      <form class="pc-stack" (ngSubmit)="record()">
+        <h3>Pedido {{ current.order_number }}</h3>
+        <p class="pc-muted">Estado {{ current.order_state }} · total
+          {{ money(current.total_cents) }}</p>
+
+        <ul class="pc-cards">
+          @for (draft of drafts(); track draft.line.line_id) {
+            <li class="pc-card">
+              <label [attr.for]="'pc-ret-on-' + draft.line.line_id">
+                <input [id]="'pc-ret-on-' + draft.line.line_id" type="checkbox"
+                  [name]="'chosen-' + draft.line.line_id"
+                  [(ngModel)]="draft.chosen" [disabled]="blocked()">
+                {{ draft.line.title }}
+              </label>
+              <p class="pc-muted">{{ draft.line.quantity }} vendida(s) ·
+                unitario {{ money(draft.line.unit_price_cents) }} ·
+                entregadas hasta {{ ceiling(draft.line) }}</p>
+
+              @if (draft.chosen) {
+                <label [attr.for]="'pc-ret-units-' + draft.line.line_id">
+                  Unidades devueltas
+                  <input [id]="'pc-ret-units-' + draft.line.line_id"
+                    [name]="'returned-' + draft.line.line_id" type="number"
+                    inputmode="numeric" min="1" [max]="ceiling(draft.line)"
+                    [(ngModel)]="draft.returned" [disabled]="blocked()">
+                </label>
+                <label [attr.for]="'pc-ret-inspect-' + draft.line.line_id">
+                  Estado de lo devuelto
+                  <select [id]="'pc-ret-inspect-' + draft.line.line_id"
+                    [name]="'inspection-' + draft.line.line_id"
+                    [(ngModel)]="draft.inspection" [disabled]="blocked()">
+                    @for (option of inspections; track option.value) {
+                      <option [value]="option.value">{{ option.label }}</option>
+                    }
+                  </select>
+                </label>
+                <label [attr.for]="'pc-ret-restock-' + draft.line.line_id">
+                  Unidades que reingresan al stock
+                  <input [id]="'pc-ret-restock-' + draft.line.line_id"
+                    [name]="'restock-' + draft.line.line_id" type="number"
+                    inputmode="numeric" min="0" [max]="draft.returned"
+                    [(ngModel)]="draft.restock"
+                    [disabled]="blocked() || draft.inspection !== 'fit_for_sale'">
+                </label>
+                @if (draft.inspection !== 'fit_for_sale') {
+                  <p class="pc-muted">Lo no apto y la garantía externa no
+                    reingresan al stock.</p>
+                }
+                <label [attr.for]="'pc-ret-refund-' + draft.line.line_id">
+                  Reembolso de la línea en soles
+                  <input [id]="'pc-ret-refund-' + draft.line.line_id"
+                    [name]="'refund-' + draft.line.line_id" type="text"
+                    inputmode="decimal" [(ngModel)]="draft.refund"
+                    [disabled]="blocked()">
+                </label>
+                <p class="pc-muted">Hasta
+                  {{ money(refundCeiling(draft)) }}. Puede ser 0: una
+                  devolución sin dinero también se registra.</p>
+              }
+            </li>
+          }
+        </ul>
+
+        <dl class="pc-config-diagnostics">
+          <dt>Líneas marcadas</dt><dd>{{ chosenCount() }}</dd>
+          <dt>Reembolso total</dt>
+          <dd class="pc-total">{{ refundTotal()
+            ? money(refundTotal()) : 'Revisa los importes' }}</dd>
+        </dl>
+
+        @if (openSession()) {
+          <label for="pc-pos-return-cash">
+            <input id="pc-pos-return-cash" name="refundInCash" type="checkbox"
+              [(ngModel)]="refundInCash" [disabled]="blocked()">
+            El reembolso sale del efectivo de mi caja
+            ({{ openSession()!.register_code }})
+          </label>
+          <p class="pc-muted">Solo con reembolso mayor que cero. Queda como
+            movimiento de la sesión abierta.</p>
+        } @else {
+          <p class="pc-muted">Sin sesión de caja abierta no se puede marcar el
+            reembolso como salida de efectivo.</p>
+        }
+
+        <label for="pc-pos-return-reason">Motivo de la devolución
+          <textarea id="pc-pos-return-reason" name="reason" rows="2"
+            maxlength="1000" [(ngModel)]="reason"
+            [disabled]="blocked()"></textarea>
+        </label>
+
+        <label for="pc-pos-return-evidence">Constancia de la devolución
+          <input id="pc-pos-return-evidence" name="evidence" type="text"
+            maxlength="500" autocomplete="off" [(ngModel)]="evidence"
+            [disabled]="blocked()" aria-describedby="pc-pos-return-ev-help">
+        </label>
+        <p id="pc-pos-return-ev-help" class="pc-muted">Referencia opaca de 8 a
+          500 caracteres (letras, números, punto, guion bajo, dos puntos o
+          guion). No es una URL ni un relato, y no debe contener datos
+          personales.</p>
+
+        <div class="pc-actions">
+          <button type="submit" [disabled]="blocked() || !chosenCount()">
+            {{ busy() ? 'Registrando…' : 'Registrar devolución' }}</button>
+        </div>
+      </form>
+    }
+
+    @if (result(); as done) {
+      <div class="pc-card" role="status" aria-live="polite">
+        <h3>Devolución registrada</h3>
+        <dl class="pc-config-diagnostics">
+          <dt>Expediente</dt><dd>{{ done.case_id }}</dd>
+          <dt>Reembolso</dt><dd>{{ money(done.refund_cents) }}</dd>
+          <dt>Unidades reingresadas</dt><dd>{{ done.restocked_units }}</dd>
+        </dl>
+        <p class="pc-muted">Con reembolso mayor que cero queda pendiente
+          registrar la referencia de la nota de crédito que emita tu sistema.</p>
+      </div>
+    }
+  }
+</section>

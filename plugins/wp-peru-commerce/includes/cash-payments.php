@@ -97,6 +97,15 @@ final class Cash_Payments
                 if (!\in_array($claim['status'],['new','replay'],true)) {
                     throw new Transaction_Failure('pc_cash_conflict');
                 }
+                // D-214/§5: sesión (etapa 15) antes del pedido (20); un
+                // reintento confirmado se recupera aunque la sesión cierre.
+                $session=null;
+                if ('new'===$claim['status'] && self::RECEIPT_OP===$operation
+                    && \array_key_exists('cash_session_id',$body)) {
+                    $session=Pos_Cash_Sessions::openForLinkWithin(
+                        $tx,$body['cash_session_id']
+                    );
+                }
                 $order=$tx->lockOrder($orderId);
                 $root=self::orderWithin($tx,$orderId,$order);
                 if ('cash'!==$root['payment_method']
@@ -107,6 +116,12 @@ final class Cash_Payments
                     return self::replayWithin(
                         $tx,$claim,$operation,$orderId,$body
                     );
+                }
+                if (self::CORRECTION_OP===$operation
+                    && null!==$order['pos_session_id']) {
+                    // D-212/§4 (A-226): la corrección de caja web no aplica
+                    // a ventas POS; sus devoluciones siguen R8-83.
+                    throw new Transaction_Failure('pc_pos_web_channel_required');
                 }
                 if ((string)$order['row_version']!==$body['expected_version']
                     || null===$root['confirmed_at']
@@ -122,6 +137,7 @@ final class Cash_Payments
                 $events=self::eventsWithin($tx,$orderId);
                 $snapshot=null;
                 $originalId=null;
+                $rounding=0;
                 if (self::RECEIPT_OP===$operation) {
                     // No se infiere efectivo de status CONFIRMADO: la
                     // persona WP declara la recepción REAL y exacta.
@@ -129,11 +145,16 @@ final class Cash_Payments
                         throw new Transaction_Failure('pc_cash_conflict');
                     }
                     $due=self::owedWithin($tx,$orderId,$root['total']);
-                    if ($body['amount_cents']!==(string)$due) {
+                    // §6: importe exacto, o redondeo a la decena inferior
+                    // cuando el efectivo recibido sigue siendo >= 10.
+                    $rounding=$body['rounding_cents']??0;
+                    $amount=$due-$rounding;
+                    if ($body['amount_cents']!==(string)$amount
+                        || (0<$rounding
+                            && ($due%10!==$rounding || $amount<10))) {
                         throw new Transaction_Failure('pc_cash_amount_mismatch');
                     }
                     $kind='initial_charge';
-                    $amount=$due;
                 } else {
                     $balance=self::cashBalanceWithin($events);
                     $originalId=$balance['source_id'];
@@ -165,29 +186,18 @@ final class Cash_Payments
                     }
                 }
                 $operationId=$claim['operation_id'];
-                $fact=[
-                    'kind'=>$kind,
-                    'amount_cents'=>Money::toLedger($amount),
-                    'currency'=>'PEN',
-                    'provider'=>'cash',
-                    'account_digest'=>null,
-                    'environment'=>null,
-                    'external_reference'=>'cash:'.$operationId,
-                    'verification_reference'=>'cash-proof:'.$orderId.':'.$operationId,
-                    'occurred_at_utc'=>\gmdate('Y-m-d\TH:i:s\Z'),
-                    'payment_attempt_id'=>null,
-                    'source_payment_event_id'=>$originalId,
-                ];
-                self::$active ??= new \WeakMap();
-                self::$active[$actor]=[
-                    'order_id'=>$orderId,
-                    'operation_id'=>$operationId,
-                    'fact'=>$fact,
-                ];
                 try {
-                    $eventId=Financial_Events::appendWithin(
-                        $tx,$actor,$operationId,$orderId,$fact,$snapshot
+                    $eventId=self::chargeWithin(
+                        $tx,$actor,$operationId,$orderId,$kind,$amount,
+                        $originalId,$snapshot,$rounding
                     );
+                    if (null!==$session) {
+                        Pos_Cash_Sessions::movementWithin(
+                            $tx,$body['cash_session_id'],'web_cash_in',$amount,
+                            $operationId,
+                            ['order_id'=>$orderId,'payment_event_id'=>$eventId]
+                        );
+                    }
                     // El pago NO cambia status comercial ni confirma
                     // citas/stock ya comprometidos por R8-07.
                     $version=$tx->advanceVersion(
@@ -226,6 +236,91 @@ final class Cash_Payments
         );
     }
 
+    /**
+     * Cobro o corrección en efectivo y, si §6 lo exige, su ajuste de
+     * redondeo 1..9 en la misma operación. El verificador solo acepta los
+     * asientos preparados aquí.
+     */
+    private static function chargeWithin(
+        Transaction_Context $tx,Event_Actor $actor,string $operationId,
+        string $orderId,string $kind,int $amount,?string $originalId,
+        ?string $snapshot,int $rounding
+    ): string {
+        if ($rounding<0 || $rounding>9
+            || (0<$rounding && 'initial_charge'!==$kind)) {
+            throw new Transaction_Failure('pc_cash_invariant_invalid');
+        }
+        $at=\gmdate('Y-m-d\TH:i:s\Z');
+        $facts=[[
+            'kind'=>$kind,
+            'amount_cents'=>Money::toLedger($amount),
+            'currency'=>'PEN',
+            'provider'=>'cash',
+            'account_digest'=>null,
+            'environment'=>null,
+            'external_reference'=>'cash:'.$operationId,
+            'verification_reference'=>'cash-proof:'.$orderId.':'.$operationId,
+            'occurred_at_utc'=>$at,
+            'payment_attempt_id'=>null,
+            'source_payment_event_id'=>$originalId,
+        ]];
+        if (0<$rounding) {
+            $facts[]=[
+                'kind'=>'cash_rounding',
+                'amount_cents'=>Money::toLedger($rounding),
+                'currency'=>'PEN',
+                'provider'=>'cash',
+                'account_digest'=>null,
+                'environment'=>null,
+                'external_reference'=>'cash-rounding:'.$operationId,
+                'verification_reference'=>'cash-rounding-proof:'.$orderId.':'.$operationId,
+                'occurred_at_utc'=>$at,
+                'payment_attempt_id'=>null,
+                'source_payment_event_id'=>null,
+            ];
+        }
+        self::$active ??= new \WeakMap();
+        self::$active[$actor]=[
+            'order_id'=>$orderId,
+            'operation_id'=>$operationId,
+            'facts'=>$facts,
+        ];
+        try {
+            $eventId=Financial_Events::appendWithin(
+                $tx,$actor,$operationId,$orderId,$facts[0],$snapshot
+            );
+            if (isset($facts[1])) {
+                Financial_Events::appendWithin(
+                    $tx,$actor,$operationId,$orderId,$facts[1]
+                );
+            }
+            return $eventId;
+        } finally {
+            unset(self::$active[$actor]);
+        }
+    }
+
+    /**
+     * R8-72 (§6): cobro inicial R=floor10(T) y ajuste T-R de una venta POS.
+     * El servicio de venta ya reclamó la operación y bloqueó la sesión (15)
+     * y el pedido (20); conserva su permission_callback y capacidades.
+     */
+    public static function appendPosSaleWithin(
+        Transaction_Context $tx,Event_Actor $actor,string $operationId,
+        string $orderId,int $charged,int $rounding
+    ): string {
+        if (!self::$registered || null===self::$active) {
+            throw new Transaction_Failure('pc_pos_not_ready');
+        }
+        if ($charged<10 || 0!==$charged%10 || $rounding<0 || $rounding>9) {
+            throw new Transaction_Failure('pc_pos_invariant_invalid');
+        }
+        return self::chargeWithin(
+            $tx,$actor,$operationId,$orderId,'initial_charge',$charged,
+            null,null,$rounding
+        );
+    }
+
     /** Verificador distinto al de MP, solo dentro del root SQL propio. */
     public static function verifyCashFact(
         array $fact,string $orderId,Event_Actor $actor
@@ -236,10 +331,11 @@ final class Cash_Payments
         }
         $expected=self::$active[$actor];
         return ($expected['order_id']??null)===$orderId
-            && ($expected['fact']??null)===$fact
-            && \in_array($fact['kind'],['initial_charge','cash_correction'],true)
+            && \in_array($fact,$expected['facts']??[],true)
+            && \in_array($fact['kind'],['initial_charge','cash_correction','cash_rounding'],true)
             && $fact['provider']==='cash'
-            && $fact['external_reference']==='cash:'.$expected['operation_id'];
+            && $fact['external_reference']===('cash_rounding'===$fact['kind']
+                ? 'cash-rounding:' : 'cash:').$expected['operation_id'];
     }
 
     private static function replayWithin(
@@ -369,7 +465,7 @@ final class Cash_Payments
         if ([]===$events) {
             throw new Transaction_Failure('pc_cash_conflict');
         }
-        $source=null;$original=0;$net=0;
+        $source=null;$original=0;$net=0;$roundingSeen=false;
         foreach ($events as $event) {
             if ($event['provider']!=='cash'
                 || null!==$event['payment_attempt_id']) {
@@ -400,6 +496,17 @@ final class Cash_Payments
                     || ''===\trim($proof['reason'])) {
                     throw new Transaction_Failure('pc_cash_balance_conflict');
                 }
+            } elseif ('cash_rounding'===$event['kind']) {
+                // §6: completa el total exigible; nunca se reembolsa ni
+                // se corrige, por eso no entra en el neto.
+                if (null===$source || $roundingSeen
+                    || null!==$event['source_payment_event_id']
+                    || null!==$event['correction_evidence_snapshot']
+                    || $amount<1 || $amount>9) {
+                    throw new Transaction_Failure('pc_cash_balance_conflict');
+                }
+                $roundingSeen=true;
+                continue;
             } else {
                 throw new Transaction_Failure('pc_cash_balance_conflict');
             }
@@ -420,7 +527,7 @@ final class Cash_Payments
         $required=$correct
             ? ['source_event_id','delta_cents','reason','expected_version','idempotency_key']
             : ['amount_cents','expected_version','idempotency_key'];
-        $optional=$correct ? ['evidence'] : [];
+        $optional=$correct ? ['evidence'] : ['rounding_cents','cash_session_id'];
         $keys=\array_keys($body);
         if ([]!==\array_diff($required,$keys)
             || []!==\array_diff($keys,\array_merge($required,$optional))
@@ -446,8 +553,17 @@ final class Cash_Payments
                 }
             } else {
                 if (!\is_string($body['amount_cents'])
-                    || Money::fromApi($body['amount_cents'])<1) {
+                    || Money::fromApi($body['amount_cents'])<1
+                    || (\array_key_exists('rounding_cents',$body)
+                        && (!\is_int($body['rounding_cents'])
+                            || $body['rounding_cents']<0
+                            || $body['rounding_cents']>9))
+                    || (\array_key_exists('cash_session_id',$body)
+                        && !\is_string($body['cash_session_id']))) {
                     throw new \InvalidArgumentException();
+                }
+                if (\array_key_exists('cash_session_id',$body)) {
+                    Domain_Validation::sqlId($body['cash_session_id']);
                 }
             }
         } catch (\Throwable $ignored) {

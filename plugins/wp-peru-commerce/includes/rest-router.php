@@ -91,6 +91,22 @@ final class Rest_Router
         'R8-68' => 'privacy.read',
         'R8-69' => 'orders.manual_cases',
         'R8-70' => 'orders.manual_cases',
+        // POS V1 (docs/48 §4, D-215): tres puertas cerradas por defecto.
+        // `pos.enabled` y la caja configurada son regla de negocio (D-216),
+        // no puertas: se comprueban dentro de la transacción.
+        'R8-71' => 'pos.read',
+        'R8-72' => 'pos.write',
+        'R8-73' => 'pos.sessions',
+        'R8-74' => 'pos.read',
+        'R8-75' => 'pos.sessions',
+        'R8-76' => 'pos.sessions',
+        'R8-77' => 'pos.read',
+        'R8-78' => 'pos.read',
+        'R8-79' => 'pos.sessions',
+        'R8-80' => 'pos.read',
+        'R8-81' => 'pos.write',
+        'R8-82' => 'pos.read',
+        'R8-83' => 'pos.write',
     ];
 
     /** @var array<string,array{handler:callable,gate:string}> */

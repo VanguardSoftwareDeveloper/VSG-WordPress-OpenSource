@@ -7,9 +7,10 @@
 - P1 está **RATIFICADO por el propietario** (2026-11-27), con las precisiones D-202…D-207.
 - P1b está **RESUELTO CONTRACTUALMENTE** (D-207).
 - P2 está **APROBADO por el propietario** (2026-11-27): D-208, D-209 y D-210, incluida la operación atómica R8-83. Antes de P3 se resolvieron seis ajustes puntuales (D-211…D-216, §1).
-- P3 (backend PHP) está **AUTORIZADO** (P-B). El estado real de cada pieza consta en [docs/43](43-ESTADO-IMPLEMENTACION.md). Ninguna migración, compilación ni prueba se ha ejecutado.
+- P3 (backend PHP) está **AUTORIZADO** (P-B) y **ESCRITO Y REVISADO ESTÁTICAMENTE** en sus tres cortes (2026-12-04): el corte 1 está publicado en `main` (`66dfabf`) y los cortes 2 y 3 siguen **SIN COMMIT** en el checkout. El estado real de cada pieza consta en [docs/43](43-ESTADO-IMPLEMENTACION.md). Ninguna migración, compilación, prueba, empaquetado ni despliegue se ha ejecutado.
+- P4 (frontend Angular del POS) está **PENDIENTE**: ninguna pantalla POS existe todavía.
 
-Este documento convierte la propuesta de [docs/47 §2](47-POS-INTEGRADO-Y-APERTURA-PUBLICA.md) en contrato. Añade las decisiones D-201…D-216 a D-01…D-200 ([docs/01](01-DECISIONES-Y-ESTADO.md)). Para el POS prevalece sobre la propuesta de docs/47 y, en rutas y DTO, manda el OpenAPI `0.13.0-draft`. Nada de lo aquí descrito existe en código.
+Este documento convierte la propuesta de [docs/47 §2](47-POS-INTEGRADO-Y-APERTURA-PUBLICA.md) en contrato. Añade las decisiones D-201…D-216 a D-01…D-200 ([docs/01](01-DECISIONES-Y-ESTADO.md)). Para el POS prevalece sobre la propuesta de docs/47 y, en rutas y DTO, manda el OpenAPI `0.13.0-draft`. **Estado P3 (04-12-2026):** el backend de este contrato —las 13 operaciones REST, sus servicios, sus tres puertas y el esquema 1.1.0— ya existe en el código del plugin, revisado estáticamente y sin ejecutar; lo que no existe es el frontend POS (P4) ni ninguna verificación en entorno.
 
 ## 0. Precedencia, independencia y etiquetas
 
@@ -23,19 +24,19 @@ Este documento convierte la propuesta de [docs/47 §2](47-POS-INTEGRADO-Y-APERTU
 - La entrega física descuenta stock con `stockOutWithin` (`includes/physical-fulfillment.php`) y `includes/orders-finalization.php` deriva FINALIZADO.
 - Las puertas de módulo fallan cerradas (`includes/module-gates.php`).
 
-**Lo que este documento propone:** todo lo demás, con la etiqueta DOCUMENTADO/NO IMPLEMENTADO salvo que se indique otra cosa.
+**Lo que este documento propone:** todo lo demás. Las etiquetas DOCUMENTADO/NO IMPLEMENTADO de este documento describen el corte del 27-11-2026; tras los cortes 1–3 de P3 (04-12-2026) el backend de esas operaciones está **implementado y revisado estáticamente, no ejecutado**, y el frontend POS sigue pendiente de P4. El estado por pieza está en [docs/43](43-ESTADO-IMPLEMENTACION.md).
 
 ## 1. Decisiones D-201…D-216
 
 | ID | Decisión | Estado |
 | --- | --- | --- |
 | D-201 | Ratificación del alcance POS V1 (M1–M6) y de D1–D14 de la propuesta P1, con las precisiones D-202…D-207 | CONFIRMADO por el propietario (2026-11-27) |
-| D-202 | D2: sin aceptaciones ficticias; el canal web conserva íntegros sus contratos (§3) | CONFIRMADO en política; contrato DOCUMENTADO/NO IMPLEMENTADO |
-| D-203 | D4: solo se vinculan a una sesión los movimientos de efectivo que entran o salen realmente de ese cajón; nunca de forma automática (§5) | CONFIRMADO en política; contrato DOCUMENTADO/NO IMPLEMENTADO |
-| D-204 | D5: cinco capacidades específicas nuevas (19 → 24), sin ampliar las existentes (§4) | CONFIRMADO en política; contrato DOCUMENTADO/NO IMPLEMENTADO |
-| D-205 | D6: errores, anulaciones, reembolsos y devoluciones, con invariantes y procedimientos seguros para las exclusiones (§7) | CONFIRMADO en política; contrato DOCUMENTADO/NO IMPLEMENTADO |
-| D-206 | D13: flujo operativo de emisión externa del comprobante, identificación y registro de su referencia (§8) | CONFIRMADO en política; contrato DOCUMENTADO/NO IMPLEMENTADO |
-| D-207 | D14/P1b: redondeo de efectivo a favor del consumidor, separando total original, ajuste y efectivo recibido (§6) | CONFIRMADO en política; contrato DOCUMENTADO/NO IMPLEMENTADO; validación contable antes de P-D |
+| D-202 | D2: sin aceptaciones ficticias; el canal web conserva íntegros sus contratos (§3) | CONFIRMADO en política; contrato implementado en P3 y revisado estáticamente, no ejecutado |
+| D-203 | D4: solo se vinculan a una sesión los movimientos de efectivo que entran o salen realmente de ese cajón; nunca de forma automática (§5) | CONFIRMADO en política; contrato implementado en P3 y revisado estáticamente, no ejecutado |
+| D-204 | D5: cinco capacidades específicas nuevas (19 → 24), sin ampliar las existentes (§4) | CONFIRMADO en política; contrato implementado en P3 y revisado estáticamente, no ejecutado |
+| D-205 | D6: errores, anulaciones, reembolsos y devoluciones, con invariantes y procedimientos seguros para las exclusiones (§7) | CONFIRMADO en política; contrato implementado en P3 y revisado estáticamente, no ejecutado |
+| D-206 | D13: flujo operativo de emisión externa del comprobante, identificación y registro de su referencia (§8) | CONFIRMADO en política; contrato implementado en P3 y revisado estáticamente, no ejecutado |
+| D-207 | D14/P1b: redondeo de efectivo a favor del consumidor, separando total original, ajuste y efectivo recibido (§6) | CONFIRMADO en política; contrato implementado en P3 y revisado estáticamente, no ejecutado; validación contable antes de P-D |
 | D-208 | Transición O-10 «sin pedido → CONFIRMADO» del canal POS, sin estados nuevos (§9) | CONFIRMADO por el propietario (2026-11-27); implementación P3 |
 | D-209 | Persistencia: 3 tablas nuevas (39 → 42), columnas aditivas y migración 1.0.2 → 1.1.0 (§10) | CONFIRMADO por el propietario (2026-11-27), con el ajuste D-212; implementación P3 sin ejecutar |
 | D-210 | REST R8-71…R8-83, incluida la devolución atómica R8-83, enmiendas aditivas de R8-20/21/24/25/27/45/46 y OpenAPI `0.13.0-draft` (§11) | CONFIRMADO por el propietario (2026-11-27); implementación P3 |
@@ -199,7 +200,8 @@ No se encontró pronunciamiento específico de SUNAT sobre su registro contable.
 
 **Importes cero (D-213).** Un cobro en efectivo nunca es de 0 céntimos:
 
-- Una venta POS con `R = 0` (es decir, `T < 10`) se rechaza con 422 `pc_business_ineligible` (`reason = cash_total_below_minimum`), sin escribir nada. Una línea de precio 0 es admisible si el total de la venta da `R ≥ 10`.
+- Una venta POS con `R = 0` (es decir, `T < 10`) se rechaza con 422 `pc_business_ineligible` (`reason = cash_total_below_minimum`), sin escribir nada.
+- **Una línea de precio 0 no existe (corregido el 04-12-2026).** `Catalog_Service::requirePublishReady` rechaza un precio efectivo 0 en toda variante activa al publicar la ficha y en cualquier PATCH sobre una ficha publicada, y R8-71/R8-72 solo aceptan vendibles publicados. La frase anterior, que la admitía cuando el total diera `R ≥ 10`, describía un estado que el catálogo no puede producir. `Pos_Catalog::effectivePrice` trata el 0 como catálogo corrupto, no como venta gratuita, y así se mantiene: admitirlo exigiría relajar la publicación y abriría ventas gratuitas por error de configuración. El otro caso cero de D-213, el reembolso de 0 en R8-83, sí es alcanzable y está implementado.
 - En R8-24 el redondeo solo se admite si deja un efectivo de al menos 10 céntimos; un saldo menor se cobra exacto.
 - Un reembolso de 0 es admisible en R8-83 (devolución sin dinero): crea el expediente y el reingreso, pero ningún evento `external_refund`, ningún `refund_cash` y ninguna nota de crédito pendiente (§7).
 - `pay_in` y `pay_out` son de al menos 1 céntimo. El fondo inicial y el efectivo contado sí pueden ser 0.
@@ -587,14 +589,75 @@ El OpenAPI `0.13.0-draft` suma 13 operaciones en 12 rutas nuevas y 24 esquemas n
 
 Otros archivos PHP y TypeScript citan 0.12.0-draft solo en comentarios; se actualizan junto con su módulo.
 
-**Alineación en P3.** El OpenAPI principal es 0.13.0-draft. P3 alinea el código PHP y los contratos de las pruebas offline IMP-69 con esa versión (82 REST, 78 rutas, 162 DTO) en sus cortes; hasta el último de ellos, el código y esas pruebas pueden seguir fijados en 0.12.0-draft. Ninguna prueba se ejecutó y el repositorio no tiene CI que las lance. El estado de cada corte consta en [docs/43](43-ESTADO-IMPLEMENTACION.md).
+**Alineación en P3 (hecha el 04-12-2026).** Todas las filas de la tabla anterior están aplicadas salvo «Frontend Angular (P4)». El código PHP y los contratos de las pruebas offline IMP-69 ya están fijados en 0.13.0-draft (82 REST, 78 rutas, 162 DTO, 83 entradas R8, 62 PER, 42 tablas) y las 13 operaciones POS llevan `x-contract-status: IMPLEMENTED_STATIC_REVIEW_NOT_EXECUTED`. **Ninguna prueba se ejecutó** y el repositorio no tiene CI que las lance: solo hay revisión estática, `php -l` sobre los 167 archivos PHP del plugin y comprobación de sintaxis de los `.mjs`. El estado de cada corte consta en [docs/43](43-ESTADO-IMPLEMENTACION.md).
 
 ## 16. Bloqueos y pendientes
 
-1. **Autorización P-B** de implementación de código: concedida el 2026-11-27 para P1b y P3, sin ejecutar migraciones, instalar dependencias, compilar ni probar.
-2. **Revisión del propietario** de D-208…D-210: aprobadas el 2026-11-27, incluida R8-83. Los seis ajustes previos a P3 se resolvieron en D-211…D-216.
-3. **Entorno local** de WordPress y base de datos para verificar la migración y la concurrencia: necesita autorización expresa.
-4. **Antes de P-D** (no bloquea P3): validación del contador sobre el redondeo (D-207) y comprobación de la configuración del emisor externo del comercio.
+Estado al cierre de P3 (cortes 1–3) y de P4 (04-12-2026).
+
+1. **Autorización P-B** de implementación de código: concedida el 2026-11-27 para P1b y P3, y ampliada el 04-12-2026 a las seis correcciones de contrato, P4 y P5. Se agotó su alcance: el backend y el frontend POS están escritos y revisados estáticamente, sin instalar dependencias, compilar, probar, migrar, empaquetar ni desplegar.
+2. **Revisión del propietario** de D-208…D-210: aprobadas el 2026-11-27, incluida R8-83. Los seis ajustes previos a P3 se resolvieron en D-211…D-216; los seis límites de contrato detectados al implementar se aprobaron y resolvieron el 04-12-2026 (tabla siguiente).
+3. **Entorno local** de WordPress y base de datos para verificar la migración 1.0.2 → 1.1.0, las 42 tablas con 65 FK, la concurrencia de caja y los 39 criterios A-203…A-241: necesita autorización expresa. Nada de eso está verificado hoy.
+4. **Frontend POS (P4)**: escrito y revisado estáticamente (`frontend/src/app/pos-*.ts|html`, detalle en `frontend/README.md`). El criterio A-232 (teclado, foco y contraste de la caja), la impresión real de 80 mm y el comportamiento con red intermitente **no están comprobados**: exigen navegador, lector de pantalla e impresora, es decir P-C. Dos escenarios nuevos los describen, `R69-51` y `R69-52`, ambos `manual-ux` y no ejecutados.
+5. **Antes de P-D** (no bloquea P3 ni P4): validación del contador sobre el redondeo (D-207) y comprobación de la configuración del emisor externo del comercio.
+6. **Divergencia declarada sobre §13:** esta sección pide Angular y Angular Material. El workspace del plugin no tiene Angular Material instalado y la orden vigente prohíbe instalar dependencias, así que las pantallas POS usan el CSS propio del plugin, ya presente, con los mismos objetivos D-16/D-17. Adoptar Angular Material exigiría una fase de instalación autorizada y volvería a tocar las demás pantallas del panel; no se hizo.
+7. **La lista de cajas no se publica a un operador.** `AdminSettings.pos` solo viaja a A con `settings_manage` (R8-45), de modo que en la caja el código se escribe y se valida contra `^[a-z0-9_-]{1,32}$`; el servidor lo comprueba contra los ajustes y responde 422 si no existe. No se creó una operación para ofrecer la lista.
+
+**Límites de contrato detectados al implementar: resueltos el 04-12-2026.** El propietario aprobó las seis correcciones. Ninguna crea operaciones, tablas, estados, permisos ni dependencias, y las cinco primeras son cambios de propiedad dentro de esquemas existentes: el contrato sigue con **82 operaciones REST, 78 rutas y 162 esquemas**, y la precedencia D-216 no cambia.
+
+| # | Límite | Corrección aplicada |
+| --- | --- | --- |
+| 1 | `PosCatalogItem.available_units` era un entero obligatorio y no podía decir «sin control de existencias»: `pos-catalog.php` informaba 0 para una variante con `track_stock = 0` que R8-72 sí vende | `PosCatalogItem` gana `track_stock` obligatorio y `available_units` pasa a opcional, tipada como `UnitsCount` igual que `AdminVariant.stock_on_hand`. Ausente = sin control y sin tope; presente = tope; 0 = agotado. `pos-catalog.php` comprueba que `track_stock` y la presencia del dato coincidan y, si no, falla como invariante |
+| 2 | `PosCatalogItem.sku` admitía 64 caracteres y el SKU del catálogo admite 100, de modo que R8-71 aceptaba buscar por un SKU exacto que su propio ítem no podía devolver | `maxLength` 64 → 100 y `Pos_Catalog::SKU_MAX = 100` |
+| 3 | `PosCatalogItem.name` (200) y `variant_label` (120) quedaban por debajo del catálogo (240 y 180) y se recortaban | `maxLength` 240 y 180; `Pos_Catalog::NAME_MAX = 240` y la etiqueta ya la acota `labelsWithin` |
+| 4 | La línea del pedido admite 200 caracteres de título y el catálogo 240: una variante de título largo aparecía en el catálogo y el cobro fallaba. El defecto era de **los dos canales**, no del POS, y no respondía 409 como decía esta tabla, sino **503 `pc_dependency_unavailable`**, porque `pc_quote_invariant_invalid` y `pc_pos_invariant_invalid` se traducen así | `Domain_Validation::frozenLineTitle` compone y recorta el título congelado como ya lo hacía `Quote_Service`, y los dos canales la usan: `Quote_Service` sustituye su rechazo por el recorte y `Pos_Sales::quoteWithin` compone igual, con lo que la etiqueta de variante aparece también en la constancia POS. Es un cambio de comportamiento del canal web, aprobado expresamente |
+| 5 | `EvidenceRef` admitía `minLength 1` y cada servicio exigía su propia forma, más estricta, sin declararla | Se declaran las reglas reales en línea, en las propiedades cuyos servicios ya las imponen: `ExternalRefundRecord.external_reference` (8..200), `ExternalRefundRecord.evidence` y `PosReturnRecord.evidence` (8..500) con `^[A-Za-z0-9._:-]+$`; `ComplaintRespond.evidence` y `PrivacyResolution.evidence` (16..128) con `^[A-Za-z0-9_-]+$`. `FulfillmentChange.evidence` conserva `EvidenceRef` y documenta que su servicio rechaza `://`. No se endureció `EvidenceRef`, porque prohibiría entradas que esos cinco servicios aceptan legítimamente |
+| 6 | D-213 contemplaba una línea de precio 0, inalcanzable porque publicar exige precio efectivo mayor que 0 en toda variante activa | Se retiró la cláusula de §6 con su fecha y su razón. El código no cambia: `Pos_Catalog::effectivePrice` sigue tratando el 0 como catálogo corrupto. El cero alcanzable es `refund_cents = 0` en R8-83 |
+
+**Correspondencia real entre operación, propiedad y regla de evidencia.** Verificada en el código de cada servicio, no en la matriz.
+
+| Operación | Propiedad | Regla que impone el servidor | Dónde |
+| --- | --- | --- | --- |
+| R8-22 | `FulfillmentChange.evidence` | Texto libre de una línea, hasta 500, sin caracteres de control y **sin `://`** | `includes/physical-fulfillment.php` |
+| R8-27 | `ExternalRefundRecord.external_reference` | 8..200 del juego `[A-Za-z0-9._:-]` | `includes/external-refunds.php` |
+| R8-27 | `ExternalRefundRecord.evidence` | 8..500 del mismo juego | `includes/external-refunds.php` |
+| R8-42 | `ComplaintRespond.evidence` | 16..128 del juego `[A-Za-z0-9_-]`, y la referencia debe existir en el manifiesto del expediente | `includes/complaint-admin.php` (campo) y `includes/complaint-evidence.php` (manifiesto) |
+| R8-44 | `PrivacyResolution.evidence` | 16..128 del mismo juego, con la misma comprobación de manifiesto | `includes/privacy-admin.php` (campo) y `includes/privacy-evidence.php` (manifiesto) |
+| R8-83 | `PosReturnRecord.evidence` | 8..500 del juego `[A-Za-z0-9._:-]` | `includes/pos-returns.php` |
+
+`PosExternalDocumentRecord` (R8-81) **no** tiene campo de evidencia: su `external_reference` es texto libre de 1..200 sin caracteres de control, y así queda declarado. La matriz de este documento atribuía antes la regla estricta a R8-80/R8-81; la corrección consta aquí.
+
+**Defectos preexistentes corregidos en este corte.** Los dos primeros impedían cargar el plugin: `php -l` no se había ejecutado nunca sobre todo `includes/`.
+
+| Archivo | Defecto | Corrección |
+| --- | --- | --- |
+| `includes/rest-errors.php` | `pc_*/estatus` en el docblock cerraba el comentario en la línea 5 y el resto del texto se parseaba como PHP: **error fatal de sintaxis** en el módulo que traduce TODOS los errores REST | Se reescribió el comentario sin `*/` |
+| `includes/logistics-incidents.php` | Faltaba la comilla de cierre del primer literal SQL de `requireOriginWithin`: **error fatal de sintaxis** | Se cerró el literal; la consulta queda como estaba escrita |
+| `includes/pos-sessions.php` | `guardReview` derivaba la puerta de `$context['method']`, clave que `Rest_Validator::request()` nunca define: R8-79 comprobaba en su guarda `pos.read` en lugar de `pos.sessions`. La puerta efectiva seguía siendo la correcta, porque `Rest_Router::GATES` la impone antes de publicar la ruta | Se separó `guardForceClose`, que exige `pos.sessions`, y `guardReview` quedó con la lectura de R8-77/R8-78 |
+
+**Defectos del frontend corregidos al implementar P4.**
+
+| Archivo | Defecto | Corrección |
+| --- | --- | --- |
+| `frontend/src/app/api.ts` | `ApiFailure` solo conservaba el `code` de primer nivel del sobre de error. `data.details.reason`, que es donde viaja la causa del catálogo de §11 (A-240), se descartaba: **ninguna pantalla podía explicar** `pos_register_busy`, `cash_total_below_minimum`, `refund_exceeds_cash` ni las demás, y mostraba el texto genérico del estatus | `ApiFailure` gana un cuarto parámetro `reason`, opcional, que `send()` extrae de `data.details.reason` validándolo contra `[a-z_]{1,60}`. Las llamadas existentes no cambian y ninguna pantalla del panel altera su comportamiento |
+| `frontend/src/main.ts` | `new URL(root.dataset['nonceUrl'], location.href)` sin `try/catch`: un atributo mal formado lanzaba y **la interfaz no arrancaba** | La conversión va en `try/catch` y un valor inválido deja `nonceUrl` sin definir, con lo que la pantalla pedirá recargar en lugar de hablar con un tercero |
+
+**P5 — revisión estática de las pantallas POS (04-12-2026).** Se recorrieron las seis pantallas nuevas y su módulo de contrato (13 archivos), sus consumidores y los archivos compartidos que tocan. Las operaciones, rutas, cuerpos, códigos de estado y capacidades se contrastaron contra `docs/openapi/peru-commerce-v1.openapi.draft.json`, `Rest_Contract::SCHEMAS`, `Pos_Controller::register`, `External_Documents::posInput`, `Pos_Returns::input` y `Access_Roles`. Resultado: cuerpos y rutas coinciden uno a uno (R8-71…R8-83), los estados esperados por cada pantalla son los que devuelve el controlador (201 en R8-72/73/81/83; 200 en el resto) y las capacidades de cada botón son las de `x-authz`. Seis defectos propios encontrados y corregidos en el mismo corte, cinco en las pantallas nuevas y uno en un consumidor del canal web:
+
+| Archivo | Defecto | Corrección |
+| --- | --- | --- |
+| `frontend/src/app/pos-sale.ts` | La búsqueda del catálogo armaba la consulta con `URLSearchParams`, que escribe el espacio como `+`. La lista blanca de `PcApi.send()` (`^[a-z0-9/?=&._%-]+$`) no admite `+`, así que **cualquier búsqueda de dos palabras fallaba antes de salir** con `pc_invalid_resource` | La consulta se arma con el nuevo `queryValue` de `api.ts`, que codifica también `!'()*~`, los caracteres que `encodeURIComponent` deja literales y la lista tampoco admite |
+| `frontend/src/styles.css` | La regla de impresión ocultaba paneles y cabecera, pero no la navegación, los avisos ni los botones del panel: la hoja de 80 mm salía con el menú del panel encima | La regla oculta `.pc-actions`, `.pc-alert`, `h1`, `h2`, `nav` y `button` fuera de `.pc-receipt`, y conserva lo que está dentro de la constancia |
+| `frontend/src/app/pos-documents.ts` | El tope `min(F + 9, V)` de la nota de crédito se anunciaba en la pantalla pero no se exigía: un total impreso mayor que `V` viajaba y volvía como `pc_pos_document_amount_mismatch` | `record()` compara el total con `creditLimit(item)` antes de enviar |
+| `frontend/src/app/admin-page.html` | El botón «Caja presencial» exigía `pos_sell`, `cash_session_operate` o `external_documents_record`: un administrador con solo `cash_session_review` no alcanzaba la revisión de cajas | La condición incluye `perucommerce_cash_session_review` |
+| `frontend/src/app/pos-contract.ts` | El comentario de `utcInstant` atribuía a `Business_Time::fromApi` el rechazo del instante futuro, que en realidad hace `External_Documents::posInput` | Comentario corregido con la ubicación real de cada comprobación |
+| `frontend/src/app/admin-orders.html` y `admin-orders-contract.ts` | P3 hizo opcional `AdminOrder.agreed_notices`, porque un pedido POS no pacta avisos web, pero el panel de pedidos seguía leyendo `order.agreed_notices.policy_version` sin guarda y el tipo lo declaraba obligatorio: **abrir un pedido de caja en «Pedidos» rompía el detalle** | La plantilla usa `@if(order.agreed_notices;as notices)` y explica la ausencia; el tipo marca el campo opcional y añade `channel?: 'web' \| 'pos'` |
+
+Además, `pos-returns.ts` avisa cuando el pedido tiene más de 100 líneas físicas, en lugar de recortar la lista en silencio, y `tests/risk/contract.test.mjs` declara los 52 escenarios (su aserción es `>= 45`, de modo que los dos nuevos no la alteran).
+
+**Duplicación conocida, no corregida.** `checkout-page.ts` codifica su propio parámetro `q` con el mismo `replace(/[!'()*~]/g, …)` que ahora exporta `api.ts` como `queryValue`. No se tocó ese archivo: su comportamiento es correcto y cambiarlo invalidaría la revisión estática de IMP-71 sin ganancia funcional. El próximo cambio que entre en el checkout puede retirar la copia.
+
+**Límite declarado de las capacidades.** R8-82 exige `perucommerce_pos_sell` **y** `perucommerce_orders_read`, y las pantallas de comprobantes y devoluciones leen R8-21 para obtener el `row_version` del pedido. Los dos roles por defecto (`Access_Roles::ADMIN_CAPS` y `OPERATOR_CAPS`) incluyen `orders_read`, así que el caso no se alcanza con la instalación limpia; si el comerciante retira esa capacidad de un usuario, la reimpresión desaparece de la pantalla de venta y las otras dos avisan del fallo de lectura en lugar de fingir que no existe.
 
 ## 17. Fuentes oficiales
 

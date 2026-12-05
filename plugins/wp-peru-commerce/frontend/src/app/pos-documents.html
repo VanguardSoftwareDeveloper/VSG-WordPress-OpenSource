@@ -1,0 +1,182 @@
+<section class="pc-panel" aria-labelledby="pc-pos-docs-title">
+  <h2 id="pc-pos-docs-title">Comprobantes emitidos fuera</h2>
+
+  @if (!canRecord()) {
+    <p class="pc-alert" role="status">No tienes la capacidad de registrar
+      comprobantes externos.</p>
+  } @else {
+    <p class="pc-muted">PeruCommerce no emite ni valida comprobantes: aquí se
+      registra la referencia del que ya emitiste con tu sistema autorizado.
+      Nunca se pide el número de documento del comprador, solo su tipo.</p>
+
+    @if (notice()) { <p role="status" aria-live="polite">{{ notice() }}</p> }
+    @if (error()) {
+      <p class="pc-alert" role="alert" aria-live="assertive">{{ error() }}</p>
+    }
+
+    @if (uncertain()) {
+      <div class="pc-alert" role="alert">
+        <p><strong>Resultado incierto.</strong> La referencia puede estar
+          registrada. No la escribas otra vez: reintenta con la misma clave o
+          actualiza la lista.</p>
+        <div class="pc-actions">
+          <button type="button" (click)="retry()" [disabled]="busy()">
+            Reintentar con la misma clave</button>
+        </div>
+      </div>
+    }
+
+    <div class="pc-actions">
+      <button type="button" class="pc-secondary" (click)="load(1)"
+        [disabled]="blocked()">
+        {{ loading() ? 'Actualizando…' : 'Actualizar pendientes' }}</button>
+    </div>
+
+    @if (items().length) {
+      <ul class="pc-cards">
+        @for (item of items(); track item.order_id) {
+          <li class="pc-card">
+            <div class="pc-row">
+              <strong>{{ item.order_number }}</strong>
+              <span>{{ item.pending_kind === 'sale'
+                ? 'Venta sin comprobante' : 'Nota de crédito pendiente' }}</span>
+            </div>
+            <p class="pc-muted">{{ item.created_at }}</p>
+            <dl class="pc-config-diagnostics">
+              <dt>{{ item.pending_kind === 'sale'
+                ? 'Total del pedido' : 'Valor devuelto' }}</dt>
+              <dd>{{ money(item.total_cents) }}</dd>
+              <dt>{{ item.pending_kind === 'sale'
+                ? 'Efectivo cobrado' : 'Reembolso del expediente' }}</dt>
+              <dd>{{ money(item.payable_cents) }}</dd>
+            </dl>
+            <div class="pc-actions">
+              <button type="button" (click)="select(item)"
+                [disabled]="blocked()
+                  || (item.pending_kind !== 'sale' && !canCreditNote())">
+                Registrar referencia</button>
+            </div>
+            @if (item.pending_kind !== 'sale' && !canCreditNote()) {
+              <p class="pc-muted">La nota de crédito exige la capacidad de
+                reembolso externo, reservada al administrador.</p>
+            }
+          </li>
+        }
+      </ul>
+      <div class="pc-actions">
+        <button type="button" class="pc-secondary" (click)="load(page() - 1)"
+          [disabled]="page() <= 1 || blocked()">Página anterior</button>
+        <button type="button" class="pc-secondary" (click)="load(page() + 1)"
+          [disabled]="!hasMore() || blocked()">Página siguiente</button>
+      </div>
+    }
+
+    @if (selected(); as item) {
+      <form class="pc-stack" (ngSubmit)="record()">
+        <h3>Referencia del comprobante de {{ item.order_number }}</h3>
+
+        @if (!version()) {
+          <p class="pc-alert" role="status">Leyendo la versión del pedido…
+            El registro necesita la versión vigente para no pisar otro
+            cambio.</p>
+        }
+
+        <label for="pc-pos-doc-kind">Tipo de comprobante
+          <select id="pc-pos-doc-kind" name="kind" [(ngModel)]="kind"
+            [disabled]="blocked() || kinds().length === 1">
+            @for (option of kinds(); track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+
+        <label for="pc-pos-doc-series">Serie
+          <input id="pc-pos-doc-series" name="series" type="text" required
+            maxlength="30" autocomplete="off" [(ngModel)]="series"
+            [disabled]="blocked()">
+        </label>
+        <label for="pc-pos-doc-number">Número
+          <input id="pc-pos-doc-number" name="number" type="text" required
+            maxlength="64" autocomplete="off" [(ngModel)]="number"
+            [disabled]="blocked()">
+        </label>
+        <p class="pc-muted">Copia serie y número tal como están impresos; la
+          pantalla no cambia mayúsculas ni minúsculas.</p>
+
+        <label for="pc-pos-doc-issued">Emitido (UTC)
+          <input id="pc-pos-doc-issued" name="issuedUtc" type="datetime-local"
+            required [(ngModel)]="issuedUtc" [disabled]="blocked()"
+            aria-describedby="pc-pos-doc-issued-help">
+        </label>
+        <p id="pc-pos-doc-issued-help" class="pc-muted">Los instantes se
+          ingresan en UTC, como en el resto del panel. En Lima:
+          <strong>{{ issuedInLima() }}</strong>. Viene con la hora actual y no
+          puede ser futura.</p>
+
+        <label for="pc-pos-doc-buyer">Tipo de identificación del comprador
+          <select id="pc-pos-doc-buyer" name="buyerIdType"
+            [(ngModel)]="buyerIdType" [disabled]="blocked()">
+            @for (option of buyerIdTypes; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+
+        @if (item.pending_kind === 'sale') {
+          @if (adjustment(item) > 0) {
+            <label for="pc-pos-doc-rounding">
+              <input id="pc-pos-doc-rounding" name="applyRounding"
+                type="checkbox" [(ngModel)]="applyRounding"
+                [disabled]="blocked()">
+              El comprobante aplica el redondeo del efectivo
+            </label>
+            <p class="pc-muted">La caja cobró {{ money(item.payable_cents) }}
+              por un total de {{ money(item.total_cents) }}. Si el papel
+              muestra el redondeo, el importe pagadero es el cobrado; si no,
+              es el total.</p>
+          } @else {
+            <p class="pc-muted">Este pedido no tuvo ajuste por redondeo: el
+              importe pagadero es el total del pedido.</p>
+          }
+        } @else {
+          <label for="pc-pos-doc-credit-total">Total impreso en la nota, en soles
+            <input id="pc-pos-doc-credit-total" name="creditTotal" type="text"
+              inputmode="decimal" [(ngModel)]="creditTotal"
+              [disabled]="blocked()" aria-describedby="pc-pos-doc-credit-help">
+          </label>
+          <p id="pc-pos-doc-credit-help" class="pc-muted">El importe pagadero
+            es el reembolso del expediente ({{ money(item.payable_cents) }}) y
+            no cambia. El total impreso puede llevar hasta nueve céntimos más,
+            sin pasar de {{ money(creditLimit(item)) }}.</p>
+        }
+
+        <label for="pc-pos-doc-reference">Referencia externa (opcional)
+          <input id="pc-pos-doc-reference" name="reference" type="text"
+            maxlength="200" autocomplete="off" [(ngModel)]="reference"
+            [disabled]="blocked()">
+        </label>
+
+        @if (amounts(); as amount) {
+          <dl class="pc-config-diagnostics">
+            <dt>Total del comprobante</dt><dd>{{ money(amount.total) }}</dd>
+            <dt>Redondeo</dt>
+            <dd>{{ amount.rounding === 0
+              ? 'Sin redondeo' : money(amount.rounding.toString()) }}</dd>
+            <dt>Importe pagadero</dt>
+            <dd class="pc-total">{{ money(amount.payable) }}</dd>
+          </dl>
+        } @else {
+          <p class="pc-alert" role="status">Escribe el total impreso para ver
+            las cifras que se registrarán.</p>
+        }
+
+        <div class="pc-actions">
+          <button type="submit" [disabled]="blocked() || !version()">
+            {{ busy() ? 'Registrando…' : 'Registrar referencia' }}</button>
+          <button type="button" class="pc-secondary" (click)="cancel()"
+            [disabled]="busy()">Cancelar</button>
+        </div>
+      </form>
+    }
+  }
+</section>

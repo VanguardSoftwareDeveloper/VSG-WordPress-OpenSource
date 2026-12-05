@@ -325,12 +325,18 @@
             </ul>
           </details>
         }
-        <details class="pc-panel">
-          <summary>Condiciones y privacidad pactadas en el pedido</summary>
-          <p class="pc-muted">Versiones originales: condiciones {{order.agreed_notices.policy_version}}, privacidad {{order.agreed_notices.privacy_version}}. No se reescriben con los textos vigentes del negocio.</p>
-          <p class="pc-legal">{{order.agreed_notices.policy_notice}}</p>
-          <p class="pc-legal">{{order.agreed_notices.privacy_notice}}</p>
-        </details>
+        @if(order.agreed_notices;as notices){
+          <details class="pc-panel">
+            <summary>Condiciones y privacidad pactadas en el pedido</summary>
+            <p class="pc-muted">Versiones originales: condiciones {{notices.policy_version}}, privacidad {{notices.privacy_version}}. No se reescriben con los textos vigentes del negocio.</p>
+            <p class="pc-legal">{{notices.policy_notice}}</p>
+            <p class="pc-legal">{{notices.privacy_notice}}</p>
+          </details>
+        }@else{
+          <p class="pc-muted">Una venta de caja presencial no pacta avisos web:
+            el pedido no tiene versiones de condiciones ni de privacidad que
+            mostrar{{order.channel==='pos'?' (canal POS)':''}}.</p>
+        }
       </section>
     }
   }

@@ -19,12 +19,29 @@ final class Orders_Persistence
     /** @var callable|null Verificador confiable de checkout/cash/MP del consumidor futuro. */
     private static $preparedVerifier = null;
 
+    /**
+     * Verificador del coordinador hermano de venta presencial (docs/48 §9).
+     * Es una ranura DISTINTA: un pedido web nunca puede autorizarse con el
+     * verificador POS ni al contrario, y O-10 no amplía el checkout.
+     *
+     * @var callable|null
+     */
+    private static $posVerifier = null;
+
     public static function registerPreparedVerifier(callable $verifier): void
     {
         if (null !== self::$preparedVerifier) {
             throw new \LogicException('pc_order_verifier_duplicate');
         }
         self::$preparedVerifier = $verifier;
+    }
+
+    public static function registerPosVerifier(callable $verifier): void
+    {
+        if (null !== self::$posVerifier) {
+            throw new \LogicException('pc_order_pos_verifier_duplicate');
+        }
+        self::$posVerifier = $verifier;
     }
 
     /**
@@ -43,12 +60,16 @@ final class Orders_Persistence
     ): array {
         $operationId = Event_Journal::requirePendingOperation($tx,$operationId);
         $actor->assertCurrent();
-        if (null === self::$preparedVerifier
+        // El canal lo decide la carga ya verificada, no el actor: solo un
+        // pedido con sesión de caja usa la ranura POS (D-202, §3).
+        $pos = \array_key_exists('pos_session_id',$verified);
+        $verifier = $pos ? self::$posVerifier : self::$preparedVerifier;
+        if (null === $verifier
             || !Module_Gates::allows('orders','write')) {
             throw new Transaction_Failure('pc_orders_not_ready');
         }
         try {
-            if (true !== (self::$preparedVerifier)($tx,$actor,$operationId,$verified)) {
+            if (true !== $verifier($tx,$actor,$operationId,$verified)) {
                 throw new Transaction_Failure('pc_orders_not_ready');
             }
         } catch (\Throwable $ignored) {
@@ -59,6 +80,9 @@ final class Orders_Persistence
             'recipient','policy_version_id','privacy_version_id','quote_fingerprint',
             'delivery','lines',
         ];
+        if ($pos) {
+            $expected[] = 'pos_session_id';
+        }
         $keys = \array_keys($verified);
         \sort($keys);
         \sort($expected);
@@ -78,6 +102,27 @@ final class Orders_Persistence
             || \count($verified['lines']) > 100
             || !\is_array($verified['delivery'])) {
             throw new Transaction_Failure('pc_orders_field_invalid');
+        }
+        $posSessionId = null;
+        if ($pos) {
+            // §3/§9: la venta presencial no captura comprador ni avisos
+            // aceptados y solo existe en efectivo CONFIRMADO. Es lo que
+            // exige el CHECK de pc_orders en el esquema 1.1.0.
+            if ('cash' !== $verified['payment_method']
+                || null !== $verified['buyer_email']
+                || null !== $verified['buyer_phone']
+                || null !== $verified['recipient']
+                || null !== $verified['policy_version_id']
+                || null !== $verified['privacy_version_id']) {
+                throw new Transaction_Failure('pc_orders_field_invalid');
+            }
+            // La sesión ya quedó bloqueada en la etapa 15 por el
+            // coordinador: aquí solo se exige esa prueba, sin relajar
+            // el orden de bloqueos para tomarla después del pedido.
+            $posSessionId = Domain_Validation::sqlId(
+                (string) $verified['pos_session_id']
+            );
+            $tx->lockedCashSession($posSessionId);
         }
         $email = $verified['buyer_email'];
         $phone = $verified['buyer_phone'];
@@ -166,7 +211,10 @@ final class Orders_Persistence
             ];
         }
         if ($serviceCount > 1 || $requiresEmail && null === $email
-            || $physicalCount > 0 && null === $phone
+            || (!$pos && $physicalCount > 0 && null === $phone)
+            // D-205: el POS vende solo físicos, y sin teléfono porque no
+            // hay envío ni aviso al comprador que dependa de él.
+            || ($pos && ($requiresEmail || $physicalCount < 1))
             || 'cash' === $verified['payment_method'] && $digitalCount > 0) {
             // Un pedido con descarga digital no se puede cobrar en el
             // único evento presencial aprobado para contraentrega V1.
@@ -180,7 +228,9 @@ final class Orders_Persistence
         }
         $deliveryFee = Money::fromApi($delivery['fee_cents']);
         if ($physicalCount > 0 && 'none' === $delivery['mode']
-            || $physicalCount === 0 && 'none' !== $delivery['mode']) {
+            || $physicalCount === 0 && 'none' !== $delivery['mode']
+            // La venta POS se entrega en el local; nunca crea reparto.
+            || ($pos && 'pickup' !== $delivery['mode'])) {
             throw new Transaction_Failure('pc_orders_field_invalid');
         }
         if ('delivery' === $delivery['mode']) {
@@ -215,10 +265,14 @@ final class Orders_Persistence
         $subtotal = Money::orderTotal($totals,0);
         $total = Money::orderTotal($totals,$deliveryFee);
 
-        $policyId = Domain_Validation::sqlId($verified['policy_version_id']);
-        $privacyId = Domain_Validation::sqlId($verified['privacy_version_id']);
-        Settings_Store::policyWithin($tx,$policyId,'commercial_terms');
-        Settings_Store::policyWithin($tx,$privacyId,'privacy_notice');
+        $policyId = null;
+        $privacyId = null;
+        if (!$pos) {
+            $policyId = Domain_Validation::sqlId($verified['policy_version_id']);
+            $privacyId = Domain_Validation::sqlId($verified['privacy_version_id']);
+            Settings_Store::policyWithin($tx,$policyId,'commercial_terms');
+            Settings_Store::policyWithin($tx,$privacyId,'privacy_notice');
+        }
         $customer = [];
         if (null !== $recipient) { $customer['recipient'] = $recipient; }
         if (null !== $email) { $customer['email'] = $email; }
@@ -235,17 +289,18 @@ final class Orders_Persistence
                 . 'customer_snapshot,quote_fingerprint,policy_version_id,'
                 . 'privacy_version_id,original_delivery_snapshot,'
                 . 'current_delivery_revision_id,confirmed_at,closed_at,'
-                . 'created_at,updated_at,row_version) VALUES '
+                . 'created_at,updated_at,row_version,pos_session_id) VALUES '
                 . '(%s,%s,%s,%s,%s,%s,%s,NULLIF(%s,%s),NULLIF(%s,%s),'
-                . '%s,UNHEX(%s),%s,%s,NULLIF(%s,%s),NULL,'
+                . '%s,UNHEX(%s),NULLIF(%s,%s),NULLIF(%s,%s),NULLIF(%s,%s),NULL,'
                 . 'CASE WHEN %s = %s THEN UTC_TIMESTAMP(6) ELSE NULL END,'
-                . 'NULL,UTC_TIMESTAMP(6),UTC_TIMESTAMP(6),1)',
+                . 'NULL,UTC_TIMESTAMP(6),UTC_TIMESTAMP(6),1,NULLIF(%s,%s))',
             [Orders_Domain::table('pc_orders'),$orderNumber,$verified['status'],
                 $verified['payment_method'],'PEN',(string) $subtotal,
                 (string) $deliveryFee,(string) $total,$email ?? '','',
                 $phone ?? '','', $customerRaw,$verified['quote_fingerprint'],
-                $policyId,$privacyId, $deliveryRaw ?? '','',
-                $verified['status'],'CONFIRMADO']
+                $policyId ?? '','',$privacyId ?? '','',
+                $deliveryRaw ?? '','',
+                $verified['status'],'CONFIRMADO',$posSessionId ?? '','']
         )) {
             throw new Transaction_Failure('pc_orders_invariant_invalid');
         }
@@ -314,7 +369,7 @@ final class Orders_Persistence
 
         Event_Journal::auditWithin(
             $tx,$actor,$operationId,'order',$orderId,'order_snapshot_created',
-            'checkout_snapshot',null,
+            $pos ? 'pos_sale_snapshot' : 'checkout_snapshot',null,
             \hash('sha256', $customerRaw . ':' . $orderNumber
                 . ':' . $verified['quote_fingerprint'])
         );

@@ -494,6 +494,11 @@ final class Orders_Cancellation
                 && $amount>0
                 && \in_array($event['provider'],['cash','mercado_pago'],true)) {
                 $credited=true;
+            } elseif ('cash_rounding'===$event['kind']
+                && 'cash'===$event['provider']
+                && $amount>=1 && $amount<=9) {
+                // Neutral: ajuste de redondeo del cobro en efectivo (§6),
+                // no constituye un cobro adicional ni una corrección.
             } else {
                 $ambiguous=true;
             }

@@ -237,6 +237,33 @@ final class Financial_Events
         require_once PERUCOMMERCE_PLUGIN_DIR . 'includes/schema.php';
         $table = Schema::tableNames($wpdb)['pc_payment_events'];
 
+        // POS V1 (docs/48 §6, I3; D-207/D-209). El ajuste de redondeo es un
+        // asiento de efectivo de 1 a 9 céntimos que completa el total
+        // exigible de UN cobro inicial en efectivo del mismo pedido, sin
+        // intento de pago, sin origen y sin snapshot: no se corrige y no se
+        // reembolsa. El pedido ya está bloqueado, así que el recuento es
+        // firme y una carrera queda en pc_version_conflict del consumidor.
+        if ('cash_rounding' === $fact['kind']) {
+            if ('cash' !== $fact['provider'] || $amount < 1 || $amount > 9
+                || null !== $fact['source_payment_event_id']
+                || null !== $refundSnapshot || null !== $correctionSnapshot) {
+                throw new Transaction_Failure('pc_financial_fact_invalid');
+            }
+            $ledger = $tx->rows(
+                'SELECT kind, provider, payment_attempt_id, '
+                    . 'source_payment_event_id FROM %i WHERE order_id = %s '
+                    . 'AND kind IN (%s, %s) ORDER BY id LIMIT 3',
+                [$table, $orderId, 'initial_charge', 'cash_rounding']
+            );
+            if (1 !== \count($ledger)
+                || 'initial_charge' !== (string) $ledger[0]['kind']
+                || 'cash' !== (string) $ledger[0]['provider']
+                || null !== $ledger[0]['payment_attempt_id']
+                || null !== $ledger[0]['source_payment_event_id']) {
+                throw new Transaction_Failure('pc_financial_fact_invalid');
+            }
+        }
+
         // Todas las columnas variables están fijadas aquí, no en entrada REST.
         $columns = ['order_id','kind','amount_cents','provider','external_reference',
             'verification_reference','event_dedup_hash','occurred_at','recorded_at'];

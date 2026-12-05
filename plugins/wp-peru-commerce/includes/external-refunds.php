@@ -23,6 +23,7 @@ final class External_Refunds
     private const OP='external_refund_record';
     private const KIND='external_refund';
     private const BASIS='administrator_checked_external_confirmation';
+    private const BASIS_POS='pos_return_in_store';
     private static bool $registered=false;
     /** @var \WeakMap<Event_Actor,array<string,mixed>>|null */
     private static ?\WeakMap $active=null;
@@ -100,6 +101,15 @@ final class External_Refunds
                 if (!\in_array($claim['status'],['new','replay'],true)) {
                     throw new Transaction_Failure('pc_refund_conflict');
                 }
+                // D-214/§5: sesión (etapa 15) antes del pedido (20); un
+                // reintento confirmado se recupera aunque la sesión cierre.
+                $session=null;
+                if ('new'===$claim['status']
+                    && \array_key_exists('cash_session_id',$body)) {
+                    $session=Pos_Cash_Sessions::openForLinkWithin(
+                        $tx,$body['cash_session_id']
+                    );
+                }
                 $locked=$tx->lockOrder($orderId);
                 if ('replay'===$claim['status']) {
                     // Nunca reinterpretar el COMMIT histórico en términos
@@ -107,6 +117,10 @@ final class External_Refunds
                     return self::replayWithin(
                         $tx,$claim,$orderId,$body
                     );
+                }
+                if (null!==$locked['pos_session_id']) {
+                    // D-212/§4: las devoluciones POS siguen R8-83.
+                    throw new Transaction_Failure('pc_pos_web_channel_required');
                 }
                 $order=self::orderWithin($tx,$orderId,$locked);
                 if ((string)$locked['row_version']!==$body['expected_version']) {
@@ -116,12 +130,20 @@ final class External_Refunds
                     $tx,$orderId,$body['source_payment_event_id'],$order
                 );
                 $gross=$source['amount'];
+                if (null!==$session && 'cash'!==$source['provider']) {
+                    throw new Transaction_Failure('pc_pos_cash_session_invalid');
+                }
                 $history=self::historyWithin($tx,$orderId,$source,$gross);
                 $refund=Money::fromApi($body['amount_cents']);
                 if ($refund<1 || $refund>$history['remaining']) {
                     throw new Transaction_Failure('pc_refund_limit_exceeded');
                 }
                 $canonicalRef=\strtolower($body['external_reference']);
+                if (\str_starts_with($canonicalRef,'pos-return:')) {
+                    // D-215: espacio reservado a las devoluciones R8-83; su
+                    // huella deduplica globalmente en el libro (UQ).
+                    throw new Transaction_Failure('pc_refund_reference_invalid');
+                }
                 if ($canonicalRef===\strtolower($source['external_reference'])) {
                     // El ID del cobro NO puede reciclarse como supuesta
                     // referencia inequívoca de devolución distinta.
@@ -180,6 +202,13 @@ final class External_Refunds
                         $tx,$actor,$operationId,$orderId,
                         $fact,null,$snapshot
                     );
+                    if (null!==$session) {
+                        Pos_Cash_Sessions::movementWithin(
+                            $tx,$body['cash_session_id'],'refund_cash',-$refund,
+                            $operationId,
+                            ['order_id'=>$orderId,'payment_event_id'=>$eventId]
+                        );
+                    }
                     $newVersion=$tx->advanceVersion(
                         'pc_orders',$orderId,$body['expected_version']
                     );
@@ -337,7 +366,7 @@ final class External_Refunds
         if ([]===$rows || \count($rows)>200) {
             throw new Transaction_Failure('pc_refund_money_unresolved');
         }
-        $originals=0;$sum=0;
+        $originals=0;$sum=0;$roundingSeen=false;
         foreach ($rows as $row) {
             $amount=Money::fromSignedLedger((string)$row['amount_cents']);
             if ($row['kind']==='initial_charge') {
@@ -348,6 +377,19 @@ final class External_Refunds
                     || null!==$row['source_payment_event_id']) {
                     throw new Transaction_Failure('pc_refund_money_unresolved');
                 }
+                continue;
+            }
+            if ('cash_rounding'===$row['kind']) {
+                // §6: el ajuste 1..9 completa el total exigible y nunca se
+                // devuelve; el límite sigue siendo el efectivo recibido.
+                if ('cash'!==$source['provider'] || 'cash'!==$row['provider']
+                    || 0===$originals || $roundingSeen
+                    || null!==$row['source_payment_event_id']
+                    || null!==$row['payment_attempt_id']
+                    || $amount<1 || $amount>9) {
+                    throw new Transaction_Failure('pc_refund_money_unresolved');
+                }
+                $roundingSeen=true;
                 continue;
             }
             if ($row['kind']!==self::KIND
@@ -367,7 +409,7 @@ final class External_Refunds
                 || ($snapshot['source_payment_event_id']??null)!==$source['id']
                 || ($snapshot['provider']??null)!==$source['provider']
                 || ($snapshot['amount_cents']??null)!==(string)(-$amount)
-                || ($snapshot['verification_basis']??null)!==self::BASIS
+                || !\in_array($snapshot['verification_basis']??null,[self::BASIS,self::BASIS_POS],true)
                 || !\is_string($snapshot['external_reference']??null)
                 || (string)$row['external_reference']!==self::token(
                     $snapshot['external_reference']
@@ -391,6 +433,93 @@ final class External_Refunds
             throw new Transaction_Failure('pc_refund_money_unresolved');
         }
         return ['refunded'=>$sum,'remaining'=>$gross-$sum];
+    }
+
+    /**
+     * R8-83 (D-215, docs/48 §7): devolución en tienda de una venta POS en
+     * efectivo, por un importe F>0 ya distribuido entre las líneas del
+     * expediente. La puerta es pos.write (D-216), no refunds.record, por eso
+     * no usa staff(); el servicio de devolución ya reclamó la operación y
+     * bloqueó la sesión, el pedido y sus líneas, y avanza la versión del
+     * pedido DESPUÉS de este asiento.
+     */
+    public static function appendPosReturnWithin(
+        Transaction_Context $tx,Event_Actor $actor,string $operationId,
+        string $orderId,string $caseId,int $refundCents
+    ): string {
+        if ('A'!==Access_Roles::currentRole()
+            || !\current_user_can('perucommerce_refunds_record_external')
+            || (int)\get_current_blog_id()<1
+            || \is_network_admin()) {
+            throw new Transaction_Failure('pc_pos_denied');
+        }
+        if (!self::$registered || null===self::$active) {
+            throw new Transaction_Failure('pc_pos_not_ready');
+        }
+        $caseId=Domain_Validation::sqlId($caseId);
+        $locked=$tx->lockedOrder($orderId);
+        $order=self::orderWithin($tx,$orderId,$locked);
+        $charges=$tx->rows(
+            'SELECT id FROM %i WHERE order_id=%s AND kind=%s ORDER BY id LIMIT 2',
+            [Orders_Domain::table('pc_payment_events'),$orderId,'initial_charge']
+        );
+        if (1!==\count($charges)) {
+            throw new Transaction_Failure('pc_pos_invariant_invalid');
+        }
+        $source=self::sourceWithin(
+            $tx,$orderId,Domain_Validation::sqlId((string)$charges[0]['id']),$order
+        );
+        if ('cash'!==$source['provider']) {
+            throw new Transaction_Failure('pc_pos_invariant_invalid');
+        }
+        $history=self::historyWithin($tx,$orderId,$source,$source['amount']);
+        if ($refundCents<1 || $refundCents>$history['remaining']) {
+            throw new Transaction_Failure('pc_pos_refund_exceeds_cash');
+        }
+        $reference='pos-return:'.$caseId;
+        $evidence='pos-case:'.$caseId;
+        $observedAt=Business_Time::toApi(Business_Time::nowUtc());
+        $token=self::token($reference);
+        self::requireUniqueReferenceWithin($tx,$source,$token);
+        $snapshot=self::snapshot([
+            'kind'=>self::KIND,
+            'source_payment_event_id'=>$source['id'],
+            'amount_cents'=>(string)$refundCents,
+            'external_reference'=>$reference,
+            'evidence_ref'=>$evidence,
+            'provider'=>$source['provider'],
+            'verification_basis'=>self::BASIS_POS,
+            'verified_by'=>(string)\get_current_user_id(),
+            'verified_at_utc'=>$observedAt,
+            'case_id'=>$caseId,
+        ]);
+        $fact=[
+            'kind'=>self::KIND,
+            'amount_cents'=>Money::toLedger(-$refundCents),
+            'currency'=>'PEN',
+            'provider'=>$source['provider'],
+            'account_digest'=>$source['account_digest'],
+            'environment'=>$source['environment'],
+            'external_reference'=>$token,
+            'verification_reference'=>'proof:'.\hash('sha256',$evidence),
+            'occurred_at_utc'=>$observedAt,
+            'payment_attempt_id'=>$source['payment_attempt_id'],
+            'source_payment_event_id'=>$source['id'],
+        ];
+        self::$active ??= new \WeakMap();
+        self::$active[$actor]=[
+            'operation_id'=>$operationId,
+            'order_id'=>$orderId,
+            'fact'=>$fact,
+            'snapshot'=>$snapshot,
+        ];
+        try {
+            return Financial_Events::appendWithin(
+                $tx,$actor,$operationId,$orderId,$fact,null,$snapshot
+            );
+        } finally {
+            unset(self::$active[$actor]);
+        }
     }
 
     /** La referencia no se reutiliza con otra operación, cobro o pedido. */
@@ -508,6 +637,9 @@ final class External_Refunds
         if (!\is_array($body) || \array_is_list($body)) {
             throw new Rest_Failure('pc_field_invalid',422);
         }
+        if (\array_key_exists('cash_session_id',$body)) {
+            $expected[]='cash_session_id';
+        }
         $keys=\array_keys($body);
         \sort($keys,\SORT_STRING);
         \sort($expected,\SORT_STRING);
@@ -517,6 +649,12 @@ final class External_Refunds
         try {
             Domain_Validation::sqlId($body['source_payment_event_id']);
             Domain_Validation::sqlId($body['expected_version']);
+            if (\array_key_exists('cash_session_id',$body)) {
+                if (!\is_string($body['cash_session_id'])) {
+                    throw new \InvalidArgumentException();
+                }
+                Domain_Validation::sqlId($body['cash_session_id']);
+            }
             if (!\is_string($body['amount_cents'])
                 || Money::fromApi($body['amount_cents'])<1
                 || !\is_string($body['idempotency_key'])

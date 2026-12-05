@@ -339,7 +339,7 @@ final class Logistics_Incidents
         Transaction_Context $tx,string $caseId
     ): void {
         $rows = $tx->rows(
-            'SELECT e.event_code,e.actor_kind,e.actor_user_id,i.operation_type,
+            'SELECT e.event_code,e.actor_kind,e.actor_user_id,i.operation_type,'
                 . 'i.technical_phase,i.entity_type,i.entity_id '
                 . 'FROM %i e INNER JOIN %i i ON i.id=e.idempotency_id '
                 . 'WHERE e.case_id=%s ORDER BY e.occurred_at,e.id LIMIT 1',

@@ -1,0 +1,208 @@
+<section class="pc-panel" aria-labelledby="pc-pos-sale-title">
+  <h2 id="pc-pos-sale-title">Venta presencial</h2>
+
+  @if (!canSell()) {
+    <p class="pc-alert" role="status">No tienes la capacidad de venta en caja.
+      El servidor rechaza estas operaciones aunque la pantalla las muestre.</p>
+  } @else {
+
+    <p class="pc-muted">Atajos: <kbd>F2</kbd> volver al buscador ·
+      <kbd>F9</kbd> cobrar · <kbd>F8</kbd> vaciar el carrito (dos veces).</p>
+
+    @if (notice()) { <p role="status" aria-live="polite">{{ notice() }}</p> }
+    @if (error()) { <p class="pc-alert" role="alert" aria-live="assertive">{{ error() }}</p> }
+
+    @if (uncertain()) {
+      <div class="pc-alert" role="alert">
+        <p><strong>Resultado incierto.</strong> La venta puede estar registrada.
+          No edites el carrito ni cobres otra vez: eso crearía una segunda venta.</p>
+        <div class="pc-actions">
+          <button type="button" (click)="retryUncertain()" [disabled]="busy()">
+            Reintentar con la misma clave</button>
+        </div>
+      </div>
+    }
+
+    @if (confirmClear()) {
+      <p class="pc-alert" role="alert">¿Vaciar el carrito? Pulsa <kbd>F8</kbd>
+        otra vez o usa el botón «Vaciar carrito».</p>
+    }
+
+    <div class="pc-layout">
+      <div class="pc-stack">
+        <form class="pc-stack" (ngSubmit)="searchFirstPage()">
+          <label for="pc-pos-search">Buscar por nombre o leer el código (SKU exacto)
+            <input id="pc-pos-search" name="term" type="search" autocomplete="off"
+              maxlength="100" [(ngModel)]="term" [disabled]="searching()"
+              aria-describedby="pc-pos-search-help">
+          </label>
+          <p id="pc-pos-search-help" class="pc-muted">El lector de códigos
+            funciona como teclado: al terminar la búsqueda el foco vuelve aquí.</p>
+          <div class="pc-actions">
+            <button type="submit" [disabled]="searching()">
+              {{ searching() ? 'Buscando…' : 'Buscar' }}</button>
+          </div>
+        </form>
+
+        @if (results().length) {
+          <ul class="pc-cards">
+            @for (item of results(); track item.sellable_id) {
+              <li class="pc-card">
+                <div class="pc-row">
+                  <strong>{{ item.name }}</strong>
+                  <span>{{ money(item.price_cents) }}</span>
+                </div>
+                @if (item.variant_label) { <p class="pc-muted">{{ item.variant_label }}</p> }
+                @if (item.sku) { <p class="pc-muted">SKU {{ item.sku }}</p> }
+                <p [class.pc-muted]="item.track_stock">{{ availability(item) }}</p>
+                <div class="pc-actions">
+                  <button type="button" (click)="add(item)"
+                    [disabled]="ceiling(item) < 1 || busy()">
+                    {{ ceiling(item) < 1 ? 'Agotado' : 'Agregar' }}</button>
+                </div>
+              </li>
+            }
+          </ul>
+          <div class="pc-actions">
+            <button type="button" class="pc-secondary" (click)="turnPage(-1)"
+              [disabled]="page() <= 1 || searching()">Página anterior</button>
+            <button type="button" class="pc-secondary" (click)="turnPage(1)"
+              [disabled]="!hasMore() || searching()">Página siguiente</button>
+          </div>
+        }
+      </div>
+
+      <div class="pc-panel pc-soft pc-sticky pc-stack">
+        <h3>Carrito</h3>
+        @if (!cart().length) {
+          <p class="pc-muted">Sin líneas. Busca un producto y agrégalo.</p>
+        } @else {
+          <ul class="pc-cards">
+            @for (line of cart(); track line.item.sellable_id) {
+              <li class="pc-card">
+                <div class="pc-row">
+                  <strong>{{ line.item.name }}</strong>
+                  <span>{{ money(line.item.price_cents) }}</span>
+                </div>
+                @if (line.item.variant_label) {
+                  <p class="pc-muted">{{ line.item.variant_label }}</p>
+                }
+                <label [attr.for]="'pc-qty-' + line.item.sellable_id">Cantidad
+                  <input [id]="'pc-qty-' + line.item.sellable_id" type="number"
+                    inputmode="numeric" min="1" [max]="ceiling(line.item)"
+                    [value]="line.quantity" [disabled]="busy()"
+                    (change)="setQuantity(line.item.sellable_id, $any($event.target).value)">
+                </label>
+                <p class="pc-muted">{{ availability(line.item) }}</p>
+                <div class="pc-actions">
+                  <button type="button" class="pc-secondary"
+                    (click)="remove(line.item.sellable_id)" [disabled]="busy()">
+                    Quitar</button>
+                </div>
+              </li>
+            }
+          </ul>
+
+          <dl class="pc-config-diagnostics">
+            <dt>Total original</dt><dd>{{ money(total()) }}</dd>
+            <dt>Ajuste por redondeo</dt>
+            <dd>{{ rounding() === 0 ? 'Sin ajuste' : '− ' + money(rounding().toString()) }}</dd>
+            <dt>Efectivo a cobrar</dt><dd class="pc-total">{{ money(cashDue()) }}</dd>
+            <dt>Entregado</dt>
+            <dd>{{ tenderedCents() ? money(tenderedCents()!) : 'Pendiente' }}</dd>
+            <dt>Vuelto</dt>
+            <dd>{{ change() ? money(change()!) : 'Pendiente' }}</dd>
+          </dl>
+          <p class="pc-muted">El redondeo es a favor del consumidor y nunca se
+            reembolsa. El servidor recalcula todo al cobrar.</p>
+
+          @if (belowMinimum()) {
+            <p class="pc-alert" role="alert">El efectivo a cobrar quedaría en
+              cero: el total debe llegar al menos a S/ 0.10.</p>
+          }
+          @if (highAmount()) {
+            <p class="pc-alert" role="status">Cobro por encima de S/ 700.
+              Verifica el importe antes de continuar.</p>
+          }
+
+          <label for="pc-pos-tendered">Importe entregado en soles
+            <input id="pc-pos-tendered" name="tendered" type="text"
+              inputmode="decimal" [(ngModel)]="tendered" [disabled]="busy()">
+          </label>
+
+          <div class="pc-actions">
+            <button type="button" (click)="charge()" [disabled]="!ready()">
+              {{ charging() ? 'Cobrando…' : 'Cobrar (F9)' }}</button>
+            <button type="button" class="pc-secondary" (click)="clearCart()"
+              [disabled]="busy()">Vaciar carrito (F8)</button>
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (sale()) {
+      <div class="pc-card" role="status" aria-live="polite">
+        <h3>Venta registrada</h3>
+        <p>Pedido <strong>{{ sale()!.order_number }}</strong>
+          · total {{ money(sale()!.total_cents) }}
+          · efectivo {{ money(sale()!.cash_due_cents) }}
+          · entregado {{ money(sale()!.tendered_cents) }}
+          · vuelto <strong>{{ money(sale()!.change_cents) }}</strong></p>
+      </div>
+    }
+
+    @if (canReadOrders()) {
+      <form class="pc-stack" (ngSubmit)="reprint()">
+        <label for="pc-pos-reprint">Reimprimir una constancia (identificador del pedido)
+          <input id="pc-pos-reprint" name="reprintId" type="text"
+            inputmode="numeric" [(ngModel)]="reprintId" [disabled]="busy()">
+        </label>
+        <p class="pc-muted">Un fallo de impresión no repite la venta: la
+          constancia se vuelve a leer del pedido con R8-82.</p>
+        <button type="submit" class="pc-secondary" [disabled]="busy()">
+          Buscar constancia</button>
+      </form>
+    }
+  }
+</section>
+
+@if (receipt()) {
+  <section class="pc-receipt" aria-labelledby="pc-pos-receipt-title">
+    <h2 id="pc-pos-receipt-title">Constancia de operación</h2>
+    <p class="pc-receipt-legend"><strong>{{ receipt()!.legend }}</strong></p>
+    <p>Pedido {{ receipt()!.order_number }}<br>
+      Caja {{ receipt()!.register_code }}<br>
+      Emitida {{ receipt()!.issued_at }}</p>
+    <table class="pc-receipt-lines">
+      <caption class="pc-sr-only">Líneas de la operación</caption>
+      <thead>
+        <tr><th scope="col">Descripción</th><th scope="col">Cant.</th>
+          <th scope="col">Unitario</th><th scope="col">Importe</th></tr>
+      </thead>
+      <tbody>
+        @for (line of receipt()!.lines; track $index) {
+          <tr>
+            <td>{{ line.name }}</td>
+            <td>{{ line.quantity }}</td>
+            <td>{{ money(line.unit_price_cents) }}</td>
+            <td>{{ money(line.line_total_cents) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <dl class="pc-receipt-totals">
+      <dt>Total</dt><dd>{{ money(receipt()!.total_cents) }}</dd>
+      <dt>Ajuste por redondeo</dt>
+      <dd>{{ receipt()!.rounding_cents === 0
+        ? 'Sin ajuste' : '− ' + money(receipt()!.rounding_cents.toString()) }}</dd>
+      <dt>Efectivo cobrado</dt><dd>{{ money(receipt()!.cash_due_cents) }}</dd>
+      <dt>Entregado</dt><dd>{{ money(receipt()!.tendered_cents) }}</dd>
+      <dt>Vuelto</dt><dd>{{ money(receipt()!.change_cents) }}</dd>
+    </dl>
+    <p class="pc-receipt-reminder">{{ receipt()!.reminder }}</p>
+    <div class="pc-actions pc-no-print">
+      <button type="button" (click)="print()" [disabled]="printing()">
+        Imprimir constancia</button>
+    </div>
+  </section>
+}

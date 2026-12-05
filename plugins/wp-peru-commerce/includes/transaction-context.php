@@ -288,12 +288,44 @@ final class Transaction_Context
         return $rows;
     }
 
+    /**
+     * D-216/§12: ocupantes actuales de las dos UQ de apertura
+     * (open_register_code, open_user_id) antes de insertar una sesión.
+     * Bloquea esas entradas de índice, de modo que una apertura concurrente
+     * de la misma caja o persona espera en lugar de fallar con 1062 sin
+     * causa distinguible: R8-73 traduce el resultado a `pos_register_busy`
+     * o `pos_session_already_open`. Como `lockOpenCashSessions`, exige que
+     * aún no se haya tomado ninguna sesión y mantiene la etapa 15.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public function lockOpenCashSessionSlots(string $registerCode, string $userId): array
+    {
+        if ($this->stage >= 15) {
+            throw new Transaction_Failure('pc_lock_order_conflict');
+        }
+        $userId = Domain_Validation::sqlId($userId);
+        $rows = $this->rows(
+            'SELECT ' . self::CASH_SESSION_COLUMNS . ' FROM %i '
+                . 'WHERE open_register_code = %s OR open_user_id = %s '
+                . 'ORDER BY id FOR UPDATE',
+            [$this->name('pc_cash_sessions'), $registerCode, $userId]
+        );
+        \usort($rows, static fn (array $a, array $b): int =>
+            self::compareId((string) $a['id'], (string) $b['id']));
+        foreach ($rows as $row) {
+            $this->advanceStage(15, (string) $row['id']);
+            $this->remember('pc_cash_sessions', (string) $row['id'], $row);
+        }
+        return $rows;
+    }
+
     public function lockOrder(string $orderId): array
     {
         $orderId = Domain_Validation::sqlId($orderId);
         $this->advanceStage(20, $orderId);
         $row = $this->exactlyOne($this->rows(
-            'SELECT id, row_version, status, payment_method FROM %i WHERE id = %s FOR UPDATE',
+            'SELECT id, row_version, status, payment_method, pos_session_id FROM %i WHERE id = %s FOR UPDATE',
             [$this->name('pc_orders'), $orderId]
         ));
         $this->remember('pc_orders', $orderId, $row);
@@ -310,6 +342,23 @@ final class Transaction_Context
             'SELECT id, order_id, sellable_id, kind, quantity, fulfillment_state, row_version '
                 . 'FROM %i WHERE order_id = %s AND id = %s FOR UPDATE',
             [$this->name('pc_order_lines'), $orderId, $lineId]
+        ));
+        $this->remember('pc_order_lines', $lineId, $row);
+        return $row;
+    }
+
+    /**
+     * Relee una línea YA bloqueada por esta transacción tras un UPDATE propio
+     * de fulfillment_state; no adquiere bloqueos nuevos ni avanza etapas.
+     */
+    public function refreshOrderLine(string $lineId): array
+    {
+        $lineId = Domain_Validation::sqlId($lineId);
+        $known = $this->requireLocked('pc_order_lines', $lineId);
+        $row = $this->exactlyOne($this->rows(
+            'SELECT id, order_id, sellable_id, kind, quantity, fulfillment_state, row_version '
+                . 'FROM %i WHERE order_id = %s AND id = %s FOR UPDATE',
+            [$this->name('pc_order_lines'), (string) $known['order_id'], $lineId]
         ));
         $this->remember('pc_order_lines', $lineId, $row);
         return $row;

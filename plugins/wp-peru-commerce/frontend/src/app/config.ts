@@ -4,6 +4,8 @@ export interface PcConfig {
   readonly scene: 'cart' | 'checkout' | 'return' | 'admin';
   readonly apiBase: string;
   readonly nonce: string;
+  /** Acción `rest-nonce` del núcleo WordPress; solo panel, nunca REST propia. */
+  readonly nonceUrl?: string;
   readonly checkoutUrl?: string;
   /** Acción WP nativa de apertura digital tipada; nunca REST, solo A. */
   readonly digitalOpenUrl?: string;

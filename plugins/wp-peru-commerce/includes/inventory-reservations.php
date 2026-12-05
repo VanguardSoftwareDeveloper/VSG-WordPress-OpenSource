@@ -544,6 +544,52 @@ final class Inventory_Reservations
     }
 
     /**
+     * POS V1 (docs/48 §7.4, D-212): reingreso de las unidades APTAS de una
+     * devolución presencial, con el expediente como origen del movimiento.
+     *
+     * No toca el compromiso: las unidades salieron de verdad al entregar y
+     * esa historia no se reescribe; el reingreso es una entrada nueva de
+     * saldo. El llamador bloquea pedido, líneas, expediente y variantes en
+     * ese orden, comprueba los límites acumulados y escribe las líneas del
+     * expediente en la MISMA transacción.
+     *
+     * Una variante sin control de existencias no tiene saldo que mover:
+     * devuelve null, igual que su venta no registró salida.
+     */
+    public static function restockFromCaseWithin(
+        Transaction_Context $tx, Event_Actor $actor, string $operationId,
+        string $caseId, string $sellableId, int $units
+    ): ?string {
+        self::pending($tx, $actor, $operationId);
+        Inventory_Balance::quantity($units);
+        $caseId = Domain_Validation::sqlId($caseId);
+        $sellableId = Domain_Validation::sqlId($sellableId);
+        $locked = $tx->lockedSellable($sellableId);
+        if ('physical' !== (string) $locked['kind']) {
+            throw new Transaction_Failure('pc_inventory_ineligible');
+        }
+        if ('1' !== (string) $locked['track_stock']) {
+            return null;
+        }
+        $before = Inventory_Balance::units($locked['stock_on_hand']);
+        $after = Inventory_Balance::safeAdd($before, $units);
+        $version = (string) $locked['row_version'];
+        if (1 !== $tx->execute(
+            'UPDATE %i SET stock_on_hand = %s WHERE id = %s '
+                . 'AND stock_on_hand = %s AND row_version = %s',
+            [Inventory_Balance::table('pc_sellables'), (string) $after,
+                $sellableId, (string) $before, $version]
+        )) {
+            throw new Transaction_Failure('pc_version_conflict');
+        }
+        $tx->advanceVersion('pc_sellables', $sellableId, $version);
+        return Event_Journal::stockWithin(
+            $tx, $actor, $operationId, $sellableId, $units, $after,
+            'case', $caseId, 'pos_return_restock'
+        );
+    }
+
+    /**
      * Lectura interna de cuatro contadores E-01; no asumir 0 si una línea
      * confirmada perdió su compromiso. No devolver stock global al guest.
      */

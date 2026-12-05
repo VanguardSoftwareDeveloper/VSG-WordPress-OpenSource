@@ -282,6 +282,14 @@ final class Bootstrap
         \add_action('init',[Logistics_Incidents_Controller::class,'registerGates'],29);
         \add_action('rest_api_init',[Logistics_Incidents_Controller::class,'register'],5);
 
+        // POS V1 (docs/48 §4, §11; D-215/D-216): R8-71…R8-79, R8-82 y
+        // R8-83. Las tres puertas quedan cerradas hasta que su entorno
+        // se acredite; R8-80 y R8-81 las usan desde el controlador de
+        // comprobantes externos, registrado antes en este mismo arranque.
+        require_once PERUCOMMERCE_PLUGIN_DIR . 'includes/pos-controller.php';
+        \add_action('init',[Pos_Controller::class,'registerGates'],32);
+        \add_action('rest_api_init',[Pos_Controller::class,'register'],5);
+
         // Detección de upgrade en admin, también tras sustitución de ZIP.
         // No ejecuta DDL al cargar; requiere POST + nonce + capability.
         if (\is_admin()) {
@@ -684,6 +692,7 @@ final class Bootstrap
     public static function loadCashPayments(): void
     {
         self::loadOrders();
+        require_once PERUCOMMERCE_PLUGIN_DIR . 'includes/pos-cash-sessions.php';
         require_once PERUCOMMERCE_PLUGIN_DIR . 'includes/cash-payments.php';
         require_once PERUCOMMERCE_PLUGIN_DIR . 'includes/cash-payments-controller.php';
     }
@@ -723,6 +732,7 @@ final class Bootstrap
     {
         self::loadOrders();
         self::loadEvents();
+        require_once PERUCOMMERCE_PLUGIN_DIR . 'includes/pos-cash-sessions.php';
         require_once PERUCOMMERCE_PLUGIN_DIR . 'includes/external-refunds.php';
         require_once PERUCOMMERCE_PLUGIN_DIR . 'includes/external-refunds-controller.php';
     }
@@ -745,6 +755,27 @@ final class Bootstrap
         self::loadEvents();
         require_once PERUCOMMERCE_PLUGIN_DIR . 'includes/external-documents.php';
         require_once PERUCOMMERCE_PLUGIN_DIR . 'includes/external-documents-controller.php';
+    }
+
+    /**
+     * POS V1 (docs/48 §4, §15): catálogo presencial, caja, venta,
+     * constancia y devolución. Reúne pedidos, inventario, libro de
+     * efectivo, devoluciones externas y comprobantes porque la venta y la
+     * devolución los escriben en UN COMMIT. No abre sesiones ni consulta
+     * `pos.enabled` al cargar: eso ocurre dentro de cada transacción.
+     */
+    public static function loadPos(): void
+    {
+        self::loadOrders();
+        self::loadInventory();
+        self::loadCashPayments();
+        self::loadExternalRefunds();
+        self::loadExternalDocuments();
+        require_once PERUCOMMERCE_PLUGIN_DIR . 'includes/pos-catalog.php';
+        require_once PERUCOMMERCE_PLUGIN_DIR . 'includes/pos-sessions.php';
+        require_once PERUCOMMERCE_PLUGIN_DIR . 'includes/pos-sales.php';
+        require_once PERUCOMMERCE_PLUGIN_DIR . 'includes/pos-returns.php';
+        require_once PERUCOMMERCE_PLUGIN_DIR . 'includes/pos-controller.php';
     }
 
     /** IMP-43: pedidos previos, tarifa INEI y revisiones logísticas. */
