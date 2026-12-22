@@ -1,15 +1,15 @@
-# VSG WordPress — open-source catalog and PeruCommerce development
+# VSG WordPress — open-source plugin catalog
 
-This public catalog describes 131 planned WordPress plugin categories with provisional VSG product names.
-**It does not contain 131 functional plugins, builds, releases, MCP servers or translated interfaces.**
+This public catalog describes 130 planned WordPress plugin categories with provisional VSG product names.
+**It does not contain 130 functional plugins, builds, releases, MCP servers or translated interfaces.**
 
-PeruCommerce VSG PHP/Angular source is now in [plugins/wp-peru-commerce](plugins/wp-peru-commerce/README.md). POS and final verification are still pending.
-**Development source is published as untested work in progress, not an installable release. The former private Git history was not copied.**
+No plugin has source code yet: every folder under `plugins/` is a plan.
+PeruCommerce VSG (number 60) was withdrawn on 2026-12-22, so catalog numbers still run to 131.
 
 The aim is free-by-default software that operates on site-owner-managed WordPress hosting.
 Where third-party services charge fees, site owners should normally use and pay for their own accounts.
 
-- [131 products and intended public value](docs/IDENTIDADES-131.md)
+- [130 products and intended public value](docs/IDENTIDADES-131.md)
 - [Technical plans](docs/INDICE-PLANES-131.md)
 - [Project status and limitations](docs/RELEASE-STATUS.md)
 - [Localization policy](docs/INTERNACIONALIZACION-131.md)

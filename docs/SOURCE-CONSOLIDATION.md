@@ -1,5 +1,7 @@
 # Public source consolidation
 
+**Withdrawn (2026-12-22):** the owner discarded PeruCommerce and its folder was removed. Its last published revision is commit `c14f2fa`; the lines below are the historical record of the consolidation.
+
 This public repository contains the development source and 131 project plans.
 297 original PeruCommerce files (PHP, Angular, docs) and six portfolio files were transferred.
 The former private Git history was NOT imported; the code was copied from its checked-out main.

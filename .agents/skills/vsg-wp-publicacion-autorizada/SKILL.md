@@ -15,7 +15,6 @@ metadata:
 ## 1. Gates
 
 - The plugin's scope is implemented and reviewed (phase F5 in `docs/FASES-131.md`).
-- PeruCommerce: gates P-C and P-D and IMP-72 in its `docs/43` and `docs/47`. The integrated POS must be implemented and verified before the first usable release.
 - `SECURITY.md` records a working private vulnerability reporting channel.
 - `docs/RELEASE-STATUS.md` reflects the real state.
 
@@ -27,7 +26,7 @@ metadata:
 
 ## 3. Package
 
-1. Use the plugin's own staging script (PeruCommerce: `tools/stage-distribution.mjs`) to produce the ZIP and the corresponding source from the same commit.
+1. Use the plugin's own staging script to produce the ZIP and the corresponding source from the same commit.
 2. Inspect the package: allowlisted files only; no dotfiles, secrets, `node_modules`, unintended source maps or personal data; licence and third-party notices present.
 3. Record SHA-256 checksums and the source commit.
 

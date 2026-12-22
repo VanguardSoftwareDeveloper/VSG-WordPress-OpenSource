@@ -16,7 +16,7 @@ Registrar ventas presenciales y sincronizar pedidos.
 - **Frontend Angular Material:** interfaz de trabajo preliminar para catálogo, tareas comerciales, detalles y estados de operación. Las pantallas exactas se definirán tras F1, con vistas móviles/escritorio, permisos en backend y assets solo en superficies propias.
 - **Datos y reglas:** las entidades se identificarán desde registrar ventas presenciales y sincronizar pedidos. al definir contratos reales; no se aprueban todavía tablas, campos, roles o rutas REST.
 - **Servicios externos:** verificar su contrato, país, autorización y facturación directa a la cuenta del usuario (BYOK). No asumir una API gratuita ni cargar a Vanguard.
-- **Riesgo y límite relevante:** No crear un POS independiente: la funcionalidad fue incorporada al alcance futuro de PeruCommerce, y esta carpeta se mantiene como categoría de investigación.
+- **Riesgo y límite relevante:** El POS estaba previsto dentro de PeruCommerce, retirado el 22/12/2026. Esta carpeta sigue como categoría de investigación: crear un POS independiente requiere una decisión del propietario.
 
 ## Compatibilidad prevista
 

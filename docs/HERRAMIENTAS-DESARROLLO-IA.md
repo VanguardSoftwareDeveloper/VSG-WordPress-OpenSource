@@ -1,6 +1,6 @@
 # Herramientas de desarrollo con IA — Claude Code, Codex y Antigravity
 
-**Decisión (26/11/2026):** los tres asistentes comparten un núcleo común de skills y MCP oficiales, gratuitos y de mínimo privilegio. Las especializaciones se activan **bajo demanda**, cuando un plugin tenga alcance aprobado. No hay 131 skills, 131 servidores MCP ni 131 configuraciones.
+**Decisión (26/11/2026):** los tres asistentes comparten un núcleo común de skills y MCP oficiales, gratuitos y de mínimo privilegio. Las especializaciones se activan **bajo demanda**, cuando un plugin tenga alcance aprobado. No hay 130 skills, 130 servidores MCP ni 130 configuraciones.
 
 Este documento trata del **entorno de desarrollo**. Las integraciones MCP que algún plugin pudiera ofrecer a sus usuarios son otra cosa: [MCP-CLAUDE-CODEX-131.md](MCP-CLAUDE-CODEX-131.md). Ninguna herramienta concede permisos; manda la matriz de autorización de [AGENTS.md](../AGENTS.md).
 
@@ -58,8 +58,8 @@ Se enlazan cuando un plugin con alcance aprobado las necesita y se registran en 
 | Entorno local WordPress | `wp-env`, `wp-playground`, `blueprint` | Autorización expresa para ejecutar el entorno |
 | Rendimiento | `wp-performance` | Problema de rendimiento medido |
 | Workspace Angular nuevo | `angular-new-app` | Alcance aprobado; nunca un workspace anticipado |
-| PeruCommerce: SUNAT | Fuentes oficiales: [orientación SUNAT](https://orientacion.sunat.gob.pe/), [CPE](https://cpe.sunat.gob.pe/) y [legislación](https://www.sunat.gob.pe/legislacion/). Opcional: la skill de usuario `sunat-documentacion-oficial`, fuera del repositorio | Solo consulta documental. No es dependencia del plugin ni acredita cumplimiento tributario |
-| PeruCommerce: pagos | `search_documentation` del MCP `mercadopago` de usuario; documentación oficial de PayPal por `context7` o la web | Solo documentación. El resto de herramientas de los MCP `mercadopago` y `paypal` opera cuentas reales y queda fuera |
+| Tributación peruana (SUNAT) | Fuentes oficiales: [orientación SUNAT](https://orientacion.sunat.gob.pe/), [CPE](https://cpe.sunat.gob.pe/) y [legislación](https://www.sunat.gob.pe/legislacion/). Opcional: la skill de usuario `sunat-documentacion-oficial`, fuera del repositorio | Solo consulta documental. No es dependencia del plugin ni acredita cumplimiento tributario |
+| Pagos | `search_documentation` del MCP `mercadopago` de usuario; documentación oficial de PayPal por `context7` o la web | Solo documentación. El resto de herramientas de los MCP `mercadopago` y `paypal` opera cuentas reales y queda fuera |
 
 No aplican a estos plugins `wp-block-themes`, `wp-patterns`, `wpds` ni `wp-wpcli-and-ops`.
 

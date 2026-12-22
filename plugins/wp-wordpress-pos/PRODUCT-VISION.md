@@ -4,7 +4,7 @@
 
 ## Intended public value — hypothesis
 
-Research point-of-sale workflows without duplicating PeruCommerce POS.
+Research point-of-sale workflows for in-person sales.
 
 **Original research category:** Registrar ventas presenciales y sincronizar pedidos.
 
@@ -24,7 +24,7 @@ Research point-of-sale workflows without duplicating PeruCommerce POS.
 - Implement and verify the plugin, its license and corresponding source before public release.
 - Publish real usage guidance, versioned releases, security procedures and reproducible results.
 - Record real feedback, translations, external contributions and adoption without inventing metrics.
-- **Overlap warning:** the approved POS belongs inside PeruCommerce; do not create a redundant standalone POS unless explicitly decided later.
+- **Overlap warning:** the POS was planned inside PeruCommerce, withdrawn on 2026-12-22; a standalone POS still needs an explicit owner decision.
 
 ## References
 

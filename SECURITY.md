@@ -2,7 +2,7 @@
 
 ## Current status
 
-This public repository is **not a published or security-certified product**. Its planning files, the PeruCommerce development source and future MCP descriptions must not be treated as production-ready. No vendor-backed security SLA is offered.
+This public repository is **not a published or security-certified product**. Its planning files and future MCP descriptions must not be treated as production-ready. No vendor-backed security SLA is offered.
 
 **Before inviting security reports or releasing any plugin:** the maintainer must enable and verify GitHub **private vulnerability reporting** in this repository and record its exact working channel here. As of 2026-11-26 it is not enabled.
 

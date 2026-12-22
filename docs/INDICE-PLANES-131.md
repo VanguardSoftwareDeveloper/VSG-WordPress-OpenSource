@@ -1,10 +1,10 @@
-# Índice técnico — 131 planes base
+# Índice técnico — 130 planes base
 
 **Convención comercial:** cada nombre termina en **VSG**. Se conservan slugs, código y dominios técnicos.
 
 **Nombres propuestos y perfiles de valor:** [identidades](IDENTIDADES-131.md) y `plugins/<slug>/PRODUCT-VISION.md`; consulte además [MCP futuro](MCP-CLAUDE-CODEX-131.md), [idiomas](INTERNACIONALIZACION-131.md), [evidencia de impacto](OPEN-SOURCE-IMPACT.md). Nombres no verificados como marcas. Programas externos no garantizados.
 
-Los 131 directorios ya estaban creados. Esta fase añade una **ficha de arquitectura y fases por directorio**. Son planes, no código, workspaces Angular, servicios, pruebas ni plugins instalables.
+Los 130 directorios ya estaban creados. Esta fase añade una **ficha de arquitectura y fases por directorio**. Son planes, no código, workspaces Angular, servicios, pruebas ni plugins instalables.
 
 [Estándar WordPress/PHP/Angular](ESTANDAR-TECNICO-131.md) · [Fases](FASES-131.md) · [Catálogo](CATALOGO.md) · [Política gratuita](RELEASE-STATUS.md).
 
@@ -69,7 +69,6 @@ Los 131 directorios ya estaban creados. Esta fase añade una **ficha de arquitec
 | 57 | **Affiliates VSG** | [`wp-affiliate-program`](../plugins/wp-affiliate-program/README.md) | [PLAN-BASE.md](../plugins/wp-affiliate-program/PLAN-BASE.md) | Documental |
 | 58 | **Location Directory VSG** | [`wp-business-locations`](../plugins/wp-business-locations/README.md) | [PLAN-BASE.md](../plugins/wp-business-locations/PLAN-BASE.md) | Documental |
 | 59 | **Experiment Lab VSG** | [`wp-ab-testing`](../plugins/wp-ab-testing/README.md) | [PLAN-BASE.md](../plugins/wp-ab-testing/PLAN-BASE.md) | Documental |
-| 60 | **PeruCommerce VSG** | [`wp-peru-commerce`](../plugins/wp-peru-commerce/README.md) | [PLAN-BASE.md](../plugins/wp-peru-commerce/PLAN-BASE.md) | Fuente parcial; POS/IMP-72 pendientes |
 | 61 | **Digital Store VSG** | [`wp-digital-products`](../plugins/wp-digital-products/README.md) | [PLAN-BASE.md](../plugins/wp-digital-products/PLAN-BASE.md) | Documental |
 | 62 | **Checkout Fields VSG** | [`wp-checkout-fields`](../plugins/wp-checkout-fields/README.md) | [PLAN-BASE.md](../plugins/wp-checkout-fields/PLAN-BASE.md) | Documental |
 | 63 | **Payment Connect VSG** | [`wp-payment-gateways`](../plugins/wp-payment-gateways/README.md) | [PLAN-BASE.md](../plugins/wp-payment-gateways/PLAN-BASE.md) | Documental |
@@ -142,6 +141,6 @@ Los 131 directorios ya estaban creados. Esta fase añade una **ficha de arquitec
 | 130 | **Merchant Feed VSG** | [`wp-google-shopping`](../plugins/wp-google-shopping/README.md) | [PLAN-BASE.md](../plugins/wp-google-shopping/PLAN-BASE.md) | Documental |
 | 131 | **Age Notice VSG** | [`wp-age-gate`](../plugins/wp-age-gate/README.md) | [PLAN-BASE.md](../plugins/wp-age-gate/PLAN-BASE.md) | Documental |
 
-PeruCommerce conserva sus contratos propios. La carpeta `wp-wordpress-pos` NO habilita un segundo POS distinto del integrado pendiente en PeruCommerce.
+**N.º 60 retirado (22/12/2026):** el propietario descartó PeruCommerce VSG. Quedan 130 candidatos; la numeración original y los nombres de archivo terminados en `-131` se conservan como identificadores.
 
 **Nota de consistencia:** cualquier etiqueta heredada «Monetización: Por definir» en un README inicial quedó desplazada por la [política de gratuidad por defecto](RELEASE-STATUS.md); no supone un producto comercial. El alcance y los contratos siguen pendientes por plugin.

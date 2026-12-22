@@ -4,7 +4,7 @@
 
 ## Estado del portafolio
 
-**0 de 131 categorías asignadas a precio obligatorio.** Los 76 candidatos que anteriormente aparecieron como «comerciales» por dificultad, riesgo, soporte o competencia **se reclasificaron gratuitamente**. Su clasificación antigua no se debe utilizar para tomar decisiones. Véase el [inventario gratuito de las 131 categorías](PORTAFOLIO-GRATUITOS.md).
+**0 de 130 categorías asignadas a precio obligatorio.** Los 76 candidatos que anteriormente aparecieron como «comerciales» por dificultad, riesgo, soporte o competencia **se reclasificaron gratuitamente**. Su clasificación antigua no se debe utilizar para tomar decisiones. Véase el [inventario gratuito de las 130 categorías](PORTAFOLIO-GRATUITOS.md).
 
 Ningún proveedor ha sido contratado o facturado por esta clasificación; no hay gastos reales comprobados que permitan fijar un precio o señalar una categoría como obligatoriamente de pago.
 
@@ -31,9 +31,8 @@ Ningún proveedor ha sido contratado o facturado por esta clasificación; no hay
 
 ## Organización de repositorios
 
-- **`VSG-WordPress-OpenSource`** (este repositorio público) es la fuente canónica de los 131 candidatos; cada plugin conserva carpeta, licencia, ZIP y releases propios.
-- **`Vanguard-WordPress-Premium`**: **sin productos asignados**; no es necesario crear repo vacío ni mover 131 fichas de planificación a dos destinos.
+- **`VSG-WordPress-OpenSource`** (este repositorio público) es la fuente canónica de los 130 candidatos; cada plugin conserva carpeta, licencia, ZIP y releases propios.
+- **`Vanguard-WordPress-Premium`**: **sin productos asignados**; no es necesario crear repo vacío ni mover 130 fichas de planificación a dos destinos.
 - El antiguo `Vanguard-WordPress-Plugins` privado dejó de ser el entorno de desarrollo; la consolidación consta en [SOURCE-CONSOLIDATION.md](SOURCE-CONSOLIDATION.md). No publicar repositorios privados cambiando su visibilidad ni subir credenciales, datos o historial ajeno.
-- PeruCommerce se desarrolla en `plugins/wp-peru-commerce/` y se distribuirá como ZIP propio cuando esté preparado, de acuerdo con su adenda POS; su código no se mezcla con los otros 130 candidatos.
 
 **Esto es clasificación económica, no publicación.** No se modificaron pasarelas, licencias de productos, código ejecutable ni instalaciones.

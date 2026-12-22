@@ -1,6 +1,6 @@
 # VSG WordPress public project catalog
 
-All 131 names are working titles and their software features are proposed, not released.
+All 130 names are working titles and their software features are proposed, not released. Number 60 (PeruCommerce VSG) was withdrawn by the owner on 2026-12-22; the original numbering, up to 131, is kept.
 
 | # | Project | Description | Status |
 |---:|---|---|---|
@@ -63,7 +63,6 @@ All 131 names are working titles and their software features are proposed, not r
 | 57 | [Affiliates VSG](../plugins/wp-affiliate-program/README.md) | Track referrals and agreed commission events. | Planning |
 | 58 | [Location Directory VSG](../plugins/wp-business-locations/README.md) | Present business branches and service areas. | Planning |
 | 59 | [Experiment Lab VSG](../plugins/wp-ab-testing/README.md) | Measure website experiments with explicit consent. | Planning |
-| 60 | [PeruCommerce VSG](../plugins/wp-peru-commerce/README.md) | Facilitar comercio electrónico peruano y un futuro POS integrado. Comercio electrónico orientado a pequeños negocios peruanos sin obligación de adoptar un SaaS del fabricante. El código existente declara GPL-2.0-or-later; aún no hay un paquete instalable validado ni publicación pública. | Source separate; POS pending |
 | 61 | [Digital Store VSG](../plugins/wp-digital-products/README.md) | Deliver digital goods securely after authorized purchases. | Planning |
 | 62 | [Checkout Fields VSG](../plugins/wp-checkout-fields/README.md) | Adapt checkout fields without weakening transaction rules. | Planning |
 | 63 | [Payment Connect VSG](../plugins/wp-payment-gateways/README.md) | Integrate payment providers through merchant-owned accounts. | Planning |
@@ -85,7 +84,7 @@ All 131 names are working titles and their software features are proposed, not r
 | 79 | [Quote Desk VSG](../plugins/wp-quote-requests/README.md) | Prepare and track commercial quotations. | Planning |
 | 80 | [Product Search VSG](../plugins/wp-product-search/README.md) | Find catalog products quickly and accurately. | Planning |
 | 81 | [Product Bundles VSG](../plugins/wp-product-bundles/README.md) | Define packages of products and their inventory effects. | Planning |
-| 82 | [POS Concept VSG](../plugins/wp-wordpress-pos/README.md) | Research point-of-sale workflows without duplicating PeruCommerce POS. | Planning |
+| 82 | [POS Concept VSG](../plugins/wp-wordpress-pos/README.md) | Research point-of-sale workflows for in-person sales. | Planning |
 | 83 | [Appointments VSG](../plugins/wp-appointment-bookings/README.md) | Manage appointment slots, resources and booking states. | Planning |
 | 84 | [Events Calendar VSG](../plugins/wp-events-calendar/README.md) | Publish events, locations and recurrence rules. | Planning |
 | 85 | [Event Tickets VSG](../plugins/wp-event-tickets/README.md) | Sell and validate event admission tickets. | Planning |

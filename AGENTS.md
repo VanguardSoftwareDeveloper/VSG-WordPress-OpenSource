@@ -13,10 +13,10 @@ On conflict or missing authorization, stop, state the conflict and propose the m
 
 ## Repository
 
-- Public canonical repository for **131 VSG WordPress plugin candidates**. It is not 131 released plugins. Licensing: [LICENSE-SCOPE.md](LICENSE-SCOPE.md).
+- Public canonical repository for **130 VSG WordPress plugin candidates**. It is not 130 released plugins. Catalogue numbers run to 131 because number 60 (PeruCommerce VSG) was withdrawn by the owner on 2026-12-22. Licensing: [LICENSE-SCOPE.md](LICENSE-SCOPE.md).
 - Each `plugins/<slug>/` is an independent candidate with its own slug, identity, license, contracts, frontend and ZIP. Product names end in **VSG**. Never make one plugin require another plugin, `shared/`, WooCommerce, Elementor or a SaaS.
-- `plugins/wp-peru-commerce/` (PeruCommerce VSG) is the only folder with source code. It is Peru-specific with a Spanish (es-PE) UI. The other 130 folders are plans (`README.md`, `PLAN-BASE.md`, `PRODUCT-VISION.md`); their UX and technical targets remain proposals pending explicit product scope. International candidates are English-first and translatable.
-- This repository is the source of truth. [docs/SOURCE-CONSOLIDATION.md](docs/SOURCE-CONSOLIDATION.md) records how the PeruCommerce source arrived. Older mentions of a separate private or future public repository are historical and superseded **only for repository location**, never for security, domain or release contracts.
+- No plugin folder contains source code yet. All 130 folders are plans (`README.md`, `PLAN-BASE.md`, `PRODUCT-VISION.md`); their UX and technical targets remain proposals pending explicit product scope. International candidates are English-first and translatable.
+- This repository is the source of truth. [docs/SOURCE-CONSOLIDATION.md](docs/SOURCE-CONSOLIDATION.md) records how the portfolio was consolidated and the withdrawal of PeruCommerce. Older mentions of a separate private or future public repository are historical and superseded **only for repository location**, never for security, domain or release contracts.
 - `VanguardSoftwareDeveloper/VSG-WordPress` is the separate private platform product: never delete it, modify it or change its visibility from work in this repository. Retiring the former private `Vanguard-WordPress-Plugins` was an owner-only operation; its one-off script remains only in Git history.
 
 ## Routing: load context on demand
@@ -28,7 +28,7 @@ On conflict or missing authorization, stop, state the conflict and propose the m
 ## Product invariants
 
 - **Free by default.** External services run on accounts and billing belonging to the site owner. Never commit vendor secrets, credentials, customer data, dumps or personal configuration.
-- **Frontend:** Angular with Angular Material at the latest verified stable compatible versions, precompiled per plugin and loaded only on that plugin's screens; no production Node server. Create a plugin's Angular workspace only after its scope is approved, never 131 workspaces or empty suites.
+- **Frontend:** Angular with Angular Material at the latest verified stable compatible versions, precompiled per plugin and loaded only on that plugin's screens; no production Node server. Create a plugin's Angular workspace only after its scope is approved, never 130 workspaces or empty suites.
 - **PHP/WordPress governs** authorization (capabilities, `permission_callback`, nonces where applicable), validation, escaping, prepared queries and secrets.
 - **Product MCP is separate from development tooling.** No MCP server is implemented in this repository. A plugin may register WordPress Abilities when its approved scope justifies it. The WordPress MCP Adapter stays an optional site-owner plugin and never appears in `Requires Plugins`. Do not create MCP servers, skills or workspaces per plugin by default.
 - Do not invent downloads, adoption metrics, integrations or releases.
@@ -55,7 +55,7 @@ Durable state lives in a GitHub issue opened from the "Unidad de trabajo" templa
 
 ## Storage
 
-Temporary probes go outside the repository, in the owner's temporary area, and are removed when the task closes. Do not commit generated output (`node_modules/`, `dist/`, `.angular/`, `coverage/`, ZIPs); PeruCommerce's own `.gitignore` governs its build outputs.
+Temporary probes go outside the repository, in the owner's temporary area, and are removed when the task closes. Do not commit generated output (`node_modules/`, `dist/`, `.angular/`, `coverage/`, ZIPs).
 
 ## Skills and controls
 

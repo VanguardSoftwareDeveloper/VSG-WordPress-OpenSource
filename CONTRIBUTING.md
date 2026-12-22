@@ -1,18 +1,18 @@
 # Contributing to VSG WordPress projects
 
-Thank you for considering a contribution. **Current status:** this repository contains a public planning catalog, **not** 131 working WordPress plugins. It also holds the PeruCommerce VSG development source in `plugins/wp-peru-commerce/`; its POS, build, tests and release validation are not complete. Each plugin folder may add its own contribution rules in its `AGENTS.md` or README.
+Thank you for considering a contribution. **Current status:** this repository contains a public planning catalog, **not** 130 working WordPress plugins. No plugin has source code yet. Each plugin folder may add its own contribution rules in its `AGENTS.md` or README.
 
 ## Useful contributions
 
 - Evidence-based use cases and bounded feature proposals for a named category.
 - Review of accessibility, security design, WordPress/PHP/Angular compatibility, and third-party licensing.
 - Corrections to documentation with relevant official sources and dates.
-- Real translations when a plugin is implemented, respecting its language plan (PeruCommerce targets Spanish for Peru only).
-- For code (currently only PeruCommerce): small, self-contained changes inside one plugin folder, with affected contracts, permissions, data and tests documented accurately.
+- Real translations when a plugin is implemented, respecting its language plan.
+- For code, once a plugin has an approved scope: small, self-contained changes inside one plugin folder, with affected contracts, permissions, data and tests documented accurately.
 
 ## Proposal and review process
 
-1. Choose the existing product identity from [the catalog](docs/IDENTIDADES-131.md). Check potential overlap with WordPress core, existing plugins and PeruCommerce before proposing duplicated software.
+1. Choose the existing product identity from [the catalog](docs/IDENTIDADES-131.md). Check potential overlap with WordPress core and existing plugins before proposing duplicated software.
 2. Describe the real problem, affected users, proposed solution, limits, compatibility and external API costs. Do not claim a feature is implemented merely because it appears in a plan.
 3. For a public repository, file an issue or pull request when enabled. No account outside GitHub is required solely to suggest changes. Use the relevant plugin's local guidelines when available.
 4. Never put passwords, tokens, customer data, installation dumps, private URLs or exploit details in issues, patches or test fixtures. Use synthetic data.

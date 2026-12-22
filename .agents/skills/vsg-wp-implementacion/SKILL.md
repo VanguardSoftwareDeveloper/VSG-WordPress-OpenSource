@@ -15,7 +15,6 @@ metadata:
 1. `vsg-wp-inicio` is done: checkout, issue and authorization are clear.
 2. The owner's order names the plugin and the scope to implement.
 3. The plugin's scope is approved (phases F1/F2 in `docs/FASES-131.md`). The 130 planning folders have no approved scope yet: do not scaffold them.
-4. PeruCommerce: follow gate P-B and the phase in `plugins/wp-peru-commerce/docs/43-ESTADO-IMPLEMENTACION.md`; its `AGENTS.md` prevails inside that folder.
 
 ## Boundaries
 

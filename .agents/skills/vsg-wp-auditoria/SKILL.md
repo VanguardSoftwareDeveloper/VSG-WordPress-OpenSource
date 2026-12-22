@@ -28,7 +28,7 @@ State what is reviewed: a diff (`git diff`, `git diff --cached` or a commit rang
 **Independence and contracts**
 
 - No dependency on other plugins, `shared/`, WooCommerce, Elementor or a SaaS; `Requires Plugins` does not list the MCP Adapter.
-- Plugin contracts respected. PeruCommerce: OpenAPI `0.12.0-draft`, decisions D-01…D-200 and gates P-A…P-D.
+- Plugin contracts respected.
 - Abilities, when present, have schemas and a permission check, and the plugin works without AI clients.
 
 **Frontend**

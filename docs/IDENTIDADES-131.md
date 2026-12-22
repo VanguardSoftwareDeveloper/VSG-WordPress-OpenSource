@@ -1,10 +1,12 @@
-# Identidades de trabajo de los 131 plugins
+# Identidades de trabajo de los 130 plugins
 
-**22 de noviembre de 2026.** Estos son **nombres de producto propuestos**, NO marcas registradas, dominios comprados, slugs de WordPress aprobados ni licencias. La identidad técnica de PeruCommerce se conserva; su nombre comercial de trabajo será **PeruCommerce VSG**. No se cambian los slugs/carpetas, namespaces, `Text Domain`, entradas PHP ni repositorios actuales. Comprobar marcas, colisiones en el directorio de WordPress y disponibilidad de nombre **antes de un lanzamiento**.
+**22 de noviembre de 2026.** Estos son **nombres de producto propuestos**, NO marcas registradas, dominios comprados, slugs de WordPress aprobados ni licencias. No se cambian los slugs/carpetas, namespaces, `Text Domain`, entradas PHP ni repositorios actuales. Comprobar marcas, colisiones en el directorio de WordPress y disponibilidad de nombre **antes de un lanzamiento**.
 
 **Convención comercial:** todos los nombres terminan en **VSG**, sin el prefijo «Vanguard». VSG identifica el software, pero no cambia los identificadores técnicos ni acredita registro de marca.
 
-**Idioma previsto:** 130 proyectos con fuente de interfaz en inglés y preparación para traducciones; primeras traducciones objetivo `es_ES`, `es_MX` y `pt_BR` cuando haya recursos y cobertura real. **PeruCommerce: solo `es_PE` como interfaz prevista**, por decisión del propietario. Ninguna traducción está implementada en los 130 candidatos documentales.
+**Idioma previsto:** 130 proyectos con fuente de interfaz en inglés y preparación para traducciones; primeras traducciones objetivo `es_ES`, `es_MX` y `pt_BR` cuando haya recursos y cobertura real. Ninguna traducción está implementada en los 130 candidatos documentales.
+
+**N.º 60 retirado (22/12/2026):** el propietario descartó PeruCommerce VSG. Quedan 130 candidatos; la numeración original y los nombres de archivo terminados en `-131` se conservan como identificadores.
 
 | Nº | Nombre propuesto | Slug existente | Descripción de valor (hipótesis) | Estado |
 |---:|---|---|---|---|
@@ -67,7 +69,6 @@
 | 57 | **Affiliates VSG** | [`wp-affiliate-program`](../plugins/wp-affiliate-program/PRODUCT-VISION.md) | Track referrals and agreed commission events. | Investigación documental |
 | 58 | **Location Directory VSG** | [`wp-business-locations`](../plugins/wp-business-locations/PRODUCT-VISION.md) | Present business branches and service areas. | Investigación documental |
 | 59 | **Experiment Lab VSG** | [`wp-ab-testing`](../plugins/wp-ab-testing/PRODUCT-VISION.md) | Measure website experiments with explicit consent. | Investigación documental |
-| 60 | **PeruCommerce VSG** | [`wp-peru-commerce`](../plugins/wp-peru-commerce/PRODUCT-VISION.md) | Facilitar comercio electrónico peruano y un futuro POS integrado. | Código existente no validado; POS pendiente |
 | 61 | **Digital Store VSG** | [`wp-digital-products`](../plugins/wp-digital-products/PRODUCT-VISION.md) | Deliver digital goods securely after authorized purchases. | Investigación documental |
 | 62 | **Checkout Fields VSG** | [`wp-checkout-fields`](../plugins/wp-checkout-fields/PRODUCT-VISION.md) | Adapt checkout fields without weakening transaction rules. | Investigación documental |
 | 63 | **Payment Connect VSG** | [`wp-payment-gateways`](../plugins/wp-payment-gateways/PRODUCT-VISION.md) | Integrate payment providers through merchant-owned accounts. | Investigación documental |
@@ -89,7 +90,7 @@
 | 79 | **Quote Desk VSG** | [`wp-quote-requests`](../plugins/wp-quote-requests/PRODUCT-VISION.md) | Prepare and track commercial quotations. | Investigación documental |
 | 80 | **Product Search VSG** | [`wp-product-search`](../plugins/wp-product-search/PRODUCT-VISION.md) | Find catalog products quickly and accurately. | Investigación documental |
 | 81 | **Product Bundles VSG** | [`wp-product-bundles`](../plugins/wp-product-bundles/PRODUCT-VISION.md) | Define packages of products and their inventory effects. | Investigación documental |
-| 82 | **POS Concept VSG** | [`wp-wordpress-pos`](../plugins/wp-wordpress-pos/PRODUCT-VISION.md) | Research point-of-sale workflows without duplicating PeruCommerce POS. | Investigación documental |
+| 82 | **POS Concept VSG** | [`wp-wordpress-pos`](../plugins/wp-wordpress-pos/PRODUCT-VISION.md) | Research point-of-sale workflows for in-person sales. | Investigación documental |
 | 83 | **Appointments VSG** | [`wp-appointment-bookings`](../plugins/wp-appointment-bookings/PRODUCT-VISION.md) | Manage appointment slots, resources and booking states. | Investigación documental |
 | 84 | **Events Calendar VSG** | [`wp-events-calendar`](../plugins/wp-events-calendar/PRODUCT-VISION.md) | Publish events, locations and recurrence rules. | Investigación documental |
 | 85 | **Event Tickets VSG** | [`wp-event-tickets`](../plugins/wp-event-tickets/PRODUCT-VISION.md) | Sell and validate event admission tickets. | Investigación documental |
@@ -140,4 +141,4 @@
 | 130 | **Merchant Feed VSG** | [`wp-google-shopping`](../plugins/wp-google-shopping/PRODUCT-VISION.md) | Synchronize product feeds with merchant platforms. | Investigación documental |
 | 131 | **Age Notice VSG** | [`wp-age-gate`](../plugins/wp-age-gate/PRODUCT-VISION.md) | Show configurable age notices without claiming legal identity verification. | Investigación documental |
 
-**Riesgos:** nombres provisionales; no crear un producto separado si el candidato solapa funcionalidades existentes, especialmente `wp-wordpress-pos` frente al POS integrado de PeruCommerce. Cada carpeta mantiene distribución y contratos independientes.
+**Riesgos:** nombres provisionales; no crear un producto separado si el candidato solapa funcionalidades existentes. Cada carpeta mantiene distribución y contratos independientes.

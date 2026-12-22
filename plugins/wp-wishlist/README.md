@@ -20,7 +20,7 @@ Almacenamiento por usuario/invitado, privacidad y API headless.
 
 **Instalaciones de referencia:** 400 mil+ (observación del catálogo al 20/11/2026; no son ventas verificadas).
 
-**Relación con otras categorías:** Complementa catálogo y carrito (60); no requiere tienda nueva.
+**Relación con otras categorías:** Complementa catálogo y carrito; no requiere tienda nueva.
 
 **Dificultad estimada:** 3/5. Estimación de ingeniería del inventario, no un cálculo de costo ni tiempo.
 

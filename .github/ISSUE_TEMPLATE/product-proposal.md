@@ -4,7 +4,7 @@ about: Suggest a specific scope for one existing VSG project concept
 title: "[Proposal] "
 ---
 
-**Project:** Choose one of the 131 provisional VSG names.
+**Project:** Choose one of the 130 provisional VSG names.
 
 **Real problem and affected users:**
 

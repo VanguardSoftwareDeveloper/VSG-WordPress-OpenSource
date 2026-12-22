@@ -27,7 +27,7 @@ Procedure only. Rules and permissions come from the root `AGENTS.md`; this skill
 
 ## 3. Context, on demand
 
-1. For `plugins/<slug>/`: read its `AGENTS.md` (if present), `PLAN-BASE.md` and `PRODUCT-VISION.md`. For PeruCommerce also read `docs/43-ESTADO-IMPLEMENTACION.md` and the contracts its `AGENTS.md` names for the area.
+1. For `plugins/<slug>/`: read its `AGENTS.md` (if present), `PLAN-BASE.md` and `PRODUCT-VISION.md`. If its `AGENTS.md` names contracts for the area, read those too.
 2. Technical targets: `docs/ESTANDAR-TECNICO-131.md` only.
 3. Do not load other plugins' folders unless the task needs them.
 

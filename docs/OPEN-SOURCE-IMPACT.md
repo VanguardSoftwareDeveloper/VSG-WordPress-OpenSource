@@ -6,12 +6,12 @@
 
 Develop and eventually distribute useful, **free-by-default WordPress plugins**, prioritizing site-owner control of infrastructure and costs. The maintainer volunteers development and maintenance work. When an external API charges money, site operators should ordinarily provide and pay for their **own provider accounts**. This avoids charging users a plugin license solely to recover the maintainer's time.
 
-The portfolio currently contains **131 distinct category directories and research plans**. It does **not** contain 131 implemented or released plugins. **PeruCommerce is the only category with substantial existing source**, whose source is now publicly available as development code, statically reviewed and not yet validated as a working release; its integrated POS is still planned. The other 130 are project concepts and documentation, not packages.
+The portfolio currently contains **130 distinct category directories and research plans**. It does **not** contain 130 implemented or released plugins. All of them are project concepts and documentation, not packages. PeruCommerce, the only category that had source code, was withdrawn on 2026-12-22.
 
 ## Potential ecosystem value — hypotheses, not proven impact
 
 - **Accessible infrastructure:** site operators could gain control of useful WordPress capabilities without paying the maintainer for installation rights.
-- **Internationalization:** 130 candidates are intended to use English-first localizable UI, initially targeting Spanish and Brazilian Portuguese translations. PeruCommerce serves Peru in Spanish only.
+- **Internationalization:** 130 candidates are intended to use English-first localizable UI, initially targeting Spanish and Brazilian Portuguese translations.
 - **Open integration:** optional future MCP connectivity could let Claude Code, Codex or other clients inspect authorized WordPress resources. No MCP server for these projects has yet been implemented.
 - **User-funded integrations:** payment gateways, messaging and storage would normally be configured with accounts belonging to each site owner, avoiding unbounded central costs.
 - **Smaller-business relevance:** a potential focus is practical workflow tools for organizations with modest budgets and WordPress hosting rather than a new hosted SaaS requirement.
@@ -22,16 +22,13 @@ These are intended **design characteristics**, not claims of user adoption, cont
 
 | Signal a reviewer may assess | Verified status at this documentation cut |
 |---|---|
-| 131 documented product concepts | Documented publicly in this repository, without plugin releases |
-| PeruCommerce PHP/Angular source | Present, with code review documentation; build/tests and production behavior **not verified** |
-| PeruCommerce integrated POS | Planned, not implemented |
+| 130 documented product concepts | Documented publicly in this repository, without plugin releases |
 | Public releases / package downloads | No verifiable evidence supplied for this portfolio |
 | External organizations relying on packages | No verifiable evidence supplied |
 | Merged contributions from external developers | No verifiable evidence supplied |
 | OpenSSF criticality score | Not measured for a qualifying public project |
 | Working MCP tools and multi-language translations | Not implemented or verified |
-| License for PeruCommerce | Source declares **GPL-2.0-or-later**; full distribution license audit is pending |
-| Licenses for remaining 130 concepts | Must be selected and audited before each public release |
+| Licenses for the 130 concepts | Must be selected and audited before each public release |
 
 **Do not replace missing evidence with fabricated numbers.** Document what can actually be reproduced: tags, source history, licenses, releases, dependencies, community issues, user reports, verified downloads, independent contributions, language packs and security fixes.
 
@@ -41,7 +38,7 @@ These are intended **design characteristics**, not claims of user adoption, cont
 2. Confirm the concrete problem solved, accessibility and locality of data, security boundaries and distribution terms.
 3. Review actual adoption or dependency statistics using independent public sources, and the substance of outside contributions.
 4. Compare claimed MCP capability to the **tool schemas and demonstrations** rather than to future plans.
-5. Read the [131 working names and mission statements](IDENTIDADES-131.md), [MCP roadmap](MCP-CLAUDE-CODEX-131.md) and [localization plan](INTERNACIONALIZACION-131.md) for future direction.
+5. Read the [130 working names and mission statements](IDENTIDADES-131.md), [MCP roadmap](MCP-CLAUDE-CODEX-131.md) and [localization plan](INTERNACIONALIZACION-131.md) for future direction.
 
 ## Claude for Open Source: current published eligibility context
 

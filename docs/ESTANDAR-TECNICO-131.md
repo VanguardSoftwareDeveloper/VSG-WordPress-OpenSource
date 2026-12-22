@@ -1,4 +1,4 @@
-# Estándar técnico de los 131 plugins
+# Estándar técnico de los 130 plugins
 
 **Fecha: 22/11/2026.** Este estándar es **planificación**, no código, requisitos de instalación ya comprobados ni certificación de rendimiento. Cada plugin tendrá su identidad, dependencias, licencia y distribución independientes.
 
@@ -30,11 +30,10 @@ Hosting del usuario: WordPress >= 7.1.5 + BD + archivos
 - **Independencia:** no instalar todo el monorepo como un plugin; no introducir WooCommerce, Elementor, SaaS o componentes `shared/` obligatorios. Ningún bundle Angular global debe afectar a otros plugins.
 - **Gratuidad:** código gratuito; APIs pagadas se configuran con cuenta/credenciales y facturación del usuario, nunca API keys personales del desarrollador sin un servicio opcional explícito.
 - **Seguridad/licencia:** privacidad, acceso mínimo, límites de consumo, licencias/notices de componentes, backups y migraciones según riesgos de cada dominio.
-- **Excepción existente:** PeruCommerce ya tiene código que declara mínimo WordPress **7.1.4** y PHP **8.3**, además de contratos propios. WordPress 7.1.5 es objetivo de comprobación; no cambiar su cabecera sin autorización técnica específica.
 
 ## Mínimo documental
 
-En esta fase, cada carpeta debe contener **README.md** ya existente (identidad/finalidad) y **PLAN-BASE.md** nuevo (objetivo, arquitectura orientativa, dependencias, riesgos, pendientes y fases). Documentos futuros **solo después de aprobar alcance**: `docs/ALCANCE.md` para V1/exclusiones/UX/aceptación, `docs/CONTRATOS.md` si el dominio necesita REST/SQL/estados complejos, `docs/VERIFICACION.md` para pruebas reales autorizadas y `LICENSE`/notices/fuentes al publicar. No fabricar 131 workspaces Angular ni 131 suites vacías.
+En esta fase, cada carpeta debe contener **README.md** ya existente (identidad/finalidad) y **PLAN-BASE.md** nuevo (objetivo, arquitectura orientativa, dependencias, riesgos, pendientes y fases). Documentos futuros **solo después de aprobar alcance**: `docs/ALCANCE.md` para V1/exclusiones/UX/aceptación, `docs/CONTRATOS.md` si el dominio necesita REST/SQL/estados complejos, `docs/VERIFICACION.md` para pruebas reales autorizadas y `LICENSE`/notices/fuentes al publicar. No fabricar 130 workspaces Angular ni 130 suites vacías.
 
 ## Fuentes oficiales
 
@@ -49,6 +48,6 @@ En esta fase, cada carpeta debe contener **README.md** ya existente (identidad/f
 
 ## Política ampliada: idiomas e interfaces MCP
 
-- Para **130 candidatos internacionales**, construir textos fuente ingleses localizables (`en_US`), y preparar traducciones `es_ES`, `es_MX`, `pt_BR` con evidencia antes de anunciarlas. **PeruCommerce** conserva interfaz `es_PE` exclusivamente. Ver [idiomas](INTERNACIONALIZACION-131.md).
+- Para los **130 candidatos**, construir textos fuente ingleses localizables (`en_US`), y preparar traducciones `es_ES`, `es_MX`, `pt_BR` con evidencia antes de anunciarlas. Ver [idiomas](INTERNACIONALIZACION-131.md).
 - La integración **MCP con Claude Code y Codex es futura y opcional**. Solo después de definir alcance y permisos decidir si hace falta bridge local STDIO o endpoint HTTP conforme al protocolo vigente. No introducir infraestructura en la cuenta del fabricante ni crear endpoints públicos por esta nota. Ver [MCP](MCP-CLAUDE-CODEX-131.md).
-- Identidades de presentación y slugs son distintos: conservar `Text Domain` real igual al slug de instalación, sin renombrar software distribuido o datos de clientes. Ver [131 nombres provisionales](IDENTIDADES-131.md).
+- Identidades de presentación y slugs son distintos: conservar `Text Domain` real igual al slug de instalación, sin renombrar software distribuido o datos de clientes. Ver [130 nombres provisionales](IDENTIDADES-131.md).

@@ -8,11 +8,11 @@ El desarrollador dona voluntariamente su tiempo de programación y mantenimiento
 
 | Grupo | Candidatos | Criterio |
 |---|---:|---|
-| **Gratuitos** | **131** | Funcionalidad local bajo hosting del usuario, o integración externa con cuenta y facturación a cargo del usuario |
+| **Gratuitos** | **130** | Funcionalidad local bajo hosting del usuario, o integración externa con cuenta y facturación a cargo del usuario |
 | **De pago obligatorio** | **0 demostrados** | No se ha confirmado ningún servicio/proveedor que obligue a Vanguard a pagar por la categoría descrita |
 | **Servicios administrados opcionales** | **Sin productos ni precios aprobados** | Se podrán cobrar únicamente si Vanguard decide financiar un consumo de proveedor/infraestructura en su propia cuenta |
 
-Estas cifras son una **clasificación de diseño**, no una certificación económica de 131 implementaciones. Solo `wp-peru-commerce` contiene fuente; su POS sigue pendiente de implementación y verificación. Los otros 130 nombres son fichas, no plugins disponibles. Los casos de solapamiento y bajo valor pueden mantenerse sin implementar aunque sean gratuitos.
+Estas cifras son una **clasificación de diseño**, no una certificación económica de 130 implementaciones. Los 130 nombres son fichas, no plugins disponibles. Los casos de solapamiento y bajo valor pueden mantenerse sin implementar aunque sean gratuitos.
 
 ## Reglas de costos para cada plugin
 
@@ -26,17 +26,17 @@ Estas cifras son una **clasificación de diseño**, no una certificación econó
 
 ## Arquitectura de distribución
 
-**Publicación segura:** este repositorio público es la fuente canónica de las 131 fichas y de la fuente de PeruCommerce; el historial privado anterior no se importó ([registro de consolidación](SOURCE-CONSOLIDATION.md)). Las puertas antes de distribuir constan en [estado de publicación](RELEASE-STATUS.md) y, para PeruCommerce, después de POS/IMP-72. Esta clasificación económica no es una autorización de release.
+**Publicación segura:** este repositorio público es la fuente canónica de las 130 fichas; el historial privado anterior no se importó ([registro de consolidación](SOURCE-CONSOLIDATION.md)). Las puertas antes de distribuir constan en [estado de publicación](RELEASE-STATUS.md). Esta clasificación económica no es una autorización de release.
 
-- Las 131 carpetas permanecen en `plugins/<slug>/` sin mover ni duplicar código; el antiguo `Vanguard-WordPress-Plugins` privado ya no es el repositorio de trabajo.
-- **Distribución:** publicar como ZIP únicamente plugins completos, verificados, licenciados y auditados. PeruCommerce conserva su ZIP, licencia y releases propios según [su adenda](../plugins/wp-peru-commerce/docs/47-POS-INTEGRADO-Y-APERTURA-PUBLICA.md), sin mezclarse con el resto.
+- Las 130 carpetas permanecen en `plugins/<slug>/` sin mover ni duplicar código; el antiguo `Vanguard-WordPress-Plugins` privado ya no es el repositorio de trabajo.
+- **Distribución:** publicar como ZIP únicamente plugins completos, verificados, licenciados y auditados.
 - **Grupo comercial:** sin candidatos reales aún, por tanto no es necesario abrir un repositorio comercial vacío. Si surge un servicio pagado por Vanguard, documentar infraestructura y contrato de cobro antes de separar fuentes o vender servicios.
 - Los plugins futuros gratuitos se desarrollan en este mismo repositorio, cada uno con su propio ZIP; eso **no** autoriza exponer historias importadas, secretos o datos de otros productos.
 - La clasificación económica **no modifica** licencias preexistentes, versiones, permisos, alcance del plugin, contratos ni código.
 
 ## Inventarios enlazados
 
-- [131 categorías gratuitas y su costo externo potencial](PORTAFOLIO-GRATUITOS.md).
+- [130 categorías gratuitas y su costo externo potencial](PORTAFOLIO-GRATUITOS.md).
 - [Casos que justificarían pagar solo por un servicio propio del fabricante; 0 productos de pago confirmados](PORTAFOLIO-COMERCIALES.md).
 - [Catálogo original y estado de implementación](CATALOGO.md).
 

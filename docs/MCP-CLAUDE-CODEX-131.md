@@ -1,6 +1,6 @@
-# Hoja de ruta MCP para Claude Code y Codex — 131 proyectos
+# Hoja de ruta MCP para Claude Code y Codex — 130 proyectos
 
-**Decisión de planificación (22/11/2026):** mantener la posibilidad de conectar los plugins a asistentes mediante el estándar abierto Model Context Protocol (MCP), **sin crear todavía 131 servidores MCP** ni convertirlo en requisito de instalación. No se ha construido, configurado ni verificado ningún servidor MCP de estos plugins.
+**Decisión de planificación (22/11/2026):** mantener la posibilidad de conectar los plugins a asistentes mediante el estándar abierto Model Context Protocol (MCP), **sin crear todavía 130 servidores MCP** ni convertirlo en requisito de instalación. No se ha construido, configurado ni verificado ningún servidor MCP de estos plugins.
 
 Este documento trata del MCP **de producto**. Las skills y los MCP del **entorno de desarrollo** (Angular CLI, GitHub, documentación) están en [HERRAMIENTAS-DESARROLLO-IA.md](HERRAMIENTAS-DESARROLLO-IA.md).
 
@@ -33,7 +33,7 @@ Cada plugin define **sus herramientas mínimas** tras aprobar el alcance: inicia
 - **Mínimo privilegio**: preferir recursos y herramientas de solo lectura. No exponer contraseñas, tokens, PII completa, pagos, archivos protegidos, logs privados o consultas SQL arbitrarias.
 - Para dinero, stock, impuestos, emisión fiscal, borrado, usuarios, pagos, permisos y acciones destructivas: no se habilitan acciones autónomas; requerir aprobación humana, auditoría, idempotencia, límites y controles del dominio. Un asistente no sustituye autoridad empresarial ni validación del proveedor.
 - Transportes **STDIO** y **HTTP** tienen modelos de autenticación distintos; seguir la especificación MCP vigente para OAuth/metadata de servidor HTTP cuando se habilite. Proteger credenciales en almacén del cliente, nunca en el repositorio público.
-- Sin token genérico compartido entre los 131 plugins ni acceso transversal a distintas tiendas; sin proxy facturado a Vanguard por defecto; límites de tasa y desconexión/rotación.
+- Sin token genérico compartido entre los 130 plugins ni acceso transversal a distintas tiendas; sin proxy facturado a Vanguard por defecto; límites de tasa y desconexión/rotación.
 - Mantener la UI Angular y operaciones manuales **plenamente funcionales sin IA ni MCP**.
 
 ## Secuencia verificable
@@ -46,8 +46,6 @@ Cada plugin define **sus herramientas mínimas** tras aprobar el alcance: inicia
 | M3 — Implementación | Bridge o servidor integrado **opcional** que reuse el backend WordPress sin duplicar lógica | Pendiente |
 | M4 — Verificación | Con autorización: Claude Code/Codex reales, credenciales sintéticas, negativas de permisos, reintentos, auditoría | Pendiente |
 | M5 — Distribución | Documentación de conexión, ejemplo de configuración **sin secretos** y matriz de compatibilidad verificadas | Pendiente |
-
-**PeruCommerce** está cubierto por esta intención futura, pero su POS y sus controles financieros actuales tienen prioridad; ninguna integración MCP de escritura debe saltarse su contrato de dinero y permisos.
 
 ## Referencias oficiales
 

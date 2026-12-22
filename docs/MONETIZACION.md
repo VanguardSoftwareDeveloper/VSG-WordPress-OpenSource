@@ -14,10 +14,10 @@ El tiempo de análisis, diseño, programación, documentación, desarrollo de nu
 ## Estado del catálogo
 
 - [Política general y separación prevista](PORTAFOLIO-Y-SEPARACION.md).
-- [131 candidatos gratuitos, incluyendo posibles consumos externos facturados al usuario](PORTAFOLIO-GRATUITOS.md).
+- [130 candidatos gratuitos, incluyendo posibles consumos externos facturados al usuario](PORTAFOLIO-GRATUITOS.md).
 - [0 productos de pago obligatorios; criterios de servicio administrado futuro](PORTAFOLIO-COMERCIALES.md).
 
-La categoría `wp-peru-commerce` sigue siendo gratuita y GPL-2.0-or-later; el POS integrado es objetivo pendiente. Las otras 130 carpetas son fichas sin implementación validada. La gratuidad no equivale a liberar los repositorios privados ni autoriza despliegue, ZIP o ventas.
+Las 130 carpetas son fichas sin implementación validada. La gratuidad no equivale a liberar los repositorios privados ni autoriza despliegue, ZIP o ventas.
 
 ## Controles para evitar costos sorpresa
 

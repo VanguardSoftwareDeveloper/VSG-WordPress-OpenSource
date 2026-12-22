@@ -1,15 +1,15 @@
-# Portafolio gratuito — 131 categorías candidatas
+# Portafolio gratuito — 130 categorías candidatas
 
 **Criterio expreso del propietario, 22/11/2026:** tiempo de diseño, programación, revisión, mantenimiento propio y soporte voluntario **NO cuentan como gasto para decidir el precio**. El software será gratuito por defecto. Cobrar solo cuando el desarrollador **asuma una factura real** de API, infraestructura o servicio de terceros que no se pueda evitar o trasladar directamente a la cuenta del usuario. Los costos de hosting/servicios del usuario no son costos del autor.
 
-**Estado de evidencias:** 131 carpetas del catálogo; solo `wp-peru-commerce` contiene implementación en fuente y todavía no se ha validado ni distribuido. Esta evaluación es por **arquitectura técnicamente plausible**, NO por auditoría individual de 131 implementaciones ni garantía de tarifas futuras. En algunas categorías, la funcionalidad requiere una cuenta del usuario con costos externos o límites; publicar el **código del plugin** gratuitamente no garantiza que todos los terceros sean gratuitos.
+**Estado de evidencias:** 130 carpetas del catálogo; ninguna contiene implementación. Esta evaluación es por **arquitectura técnicamente plausible**, NO por auditoría individual de 130 implementaciones ni garantía de tarifas futuras. En algunas categorías, la funcionalidad requiere una cuenta del usuario con costos externos o límites; publicar el **código del plugin** gratuitamente no garantiza que todos los terceros sean gratuitos.
 
 ## Resultado
 
-- **131/131 categorías aptas para diseñarse como plugins gratuitos**, localmente o con proveedor facturado directamente al titular de cada sitio.
-- **0/131 categorías** con obligación demostrada hoy de facturar un servicio/API a la cuenta de Vanguard.
+- **130/130 categorías aptas para diseñarse como plugins gratuitos**, localmente o con proveedor facturado directamente al titular de cada sitio.
+- **0/130 categorías** con obligación demostrada hoy de facturar un servicio/API a la cuenta de Vanguard.
 - **0 productos premium decididos** por gasto externo inevitable; ningún plugin cambia a pago solo por complejidad o soporte.
-- No significa construir 131 plugins: evaluar utilidad, duplicación y seguridad antes de cada desarrollo. `wp-wordpress-pos` (#82) sigue siendo una ficha sin implementación: la funcionalidad POS aprobada se integra en PeruCommerce (#60), no se duplica.
+- No significa construir 130 plugins: evaluar utilidad, duplicación y seguridad antes de cada desarrollo. `wp-wordpress-pos` (#82) sigue siendo una ficha sin implementación; su alcance está por decidir tras retirar PeruCommerce (#60), donde estaba previsto el POS.
 - La clasificación se cambia por producto cuando se demuestre un **gasto real obligatorio para el desarrollador**, no por conjetura de que una API o un proyecto de seguridad «debe ser de pago».
 
 ## Condiciones de distribución gratuita
@@ -86,7 +86,6 @@ En «Costo externo potencial», «cuenta del usuario» identifica una **arquitec
 | 57 | [`wp-affiliate-program`](../plugins/wp-affiliate-program/) | Gratis; local | Función local en WordPress/hosting del usuario; no se identifica API externa necesaria en la ficha. |
 | 58 | [`wp-business-locations`](../plugins/wp-business-locations/) | Gratis; local | Función local en WordPress/hosting del usuario; no se identifica API externa necesaria en la ficha. |
 | 59 | [`wp-ab-testing`](../plugins/wp-ab-testing/) | Gratis; servicio del usuario si aplica | Analítica/A-B SaaS opcional; experimentos en hosting del usuario. |
-| 60 | [`wp-peru-commerce`](../plugins/wp-peru-commerce/) | Gratis; servicio del usuario si aplica | Mercado Pago y mapas con cuenta del comercio; POS integrado sin servidor tuyo. |
 | 61 | [`wp-digital-products`](../plugins/wp-digital-products/) | Gratis; local | Función local en WordPress/hosting del usuario; no se identifica API externa necesaria en la ficha. |
 | 62 | [`wp-checkout-fields`](../plugins/wp-checkout-fields/) | Gratis; local | Función local en WordPress/hosting del usuario; no se identifica API externa necesaria en la ficha. |
 | 63 | [`wp-payment-gateways`](../plugins/wp-payment-gateways/) | Gratis; servicio del usuario si aplica | Pasarela de pago: comisiones y cuenta del comerciante. |
